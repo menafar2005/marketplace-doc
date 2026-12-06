@@ -38,7 +38,7 @@ JSON modal برای کارهایی مناسب است که با یک فرم سا�
 | `schemaVersion` | **الزامی.** نسخه‌ی قالب؛ در نسخه‌ی فعلی `1`. |
 | `layout` | **الزامی.** برای فرم قابل ثبت `form`. |
 | `title`، `description` | عنوان و توضیح بالای فرم. |
-| `loadOnOpen` | اگر `true` باشد، دیدار هنگام باز شدن فرم مقدارهای اولیه را از endpoint تو می‌گیرد ([extension.load](/api-app-endpoints#json-load)). |
+| `loadOnOpen` | اگر `true` باشد، دیدار هنگام باز شدن فرم مقدارهای اولیه را از endpoint تو می‌گیرد ([extension.load](/api-app-json-extension#json-load)). |
 | `sections[]` | **الزامی.** ۱ تا ۲۰ بخش؛ هرکدام `id` یکتا و ۱ تا ۵۰ آیتم در `items[]` دارد. |
 | `sections[].items[]` | اجزای فرم. ورودی‌ها: `text`، `textarea`، `number`، `date`، `select`، `radio`، `checkbox`. نمایشی‌ها: `value`، `link`، `message`، `divider`. |
 | `submit` | دکمه‌ی ثبت: `label`، `closeOnSuccess` و `successMessage`. |
@@ -160,7 +160,7 @@ JSON modal برای کارهایی مناسب است که با یک فرم سا�
 3. سرور تو `values` را **دوباره** validate می‌کند (الزامی بودن، نوع، طول، قالب). اعتبارسنجی UI دیدار جای اعتبارسنجی سمت سرور تو را نمی‌گیرد؛ `values` ورودی کاربر است.
 4. سرور تو کار را انجام می‌دهد (برای کار با داده‌ی دیدار، با [Runtime Token](/runtime-token)) و پاسخ JSON برمی‌گرداند. دیدار بر اساس `ok` و `message` به کاربر پیام نشان می‌دهد، خطای هر فیلد را کنار همان فیلد می‌گذارد و اگر `close` (یا `submit.closeOnSuccess`) بخواهد، modal را می‌بندد.
 
-`context` بدنه می‌گوید کاربر کجاست: `location` محل اجرا، `locale` زبان فعال دیدار (`fa`، `en` یا `ar`)، و در صفحه‌ی جزئیات `entityId`؛ در اجرای گروهی روی لیست به‌جایش `entityIds` می‌آید و اگر کاربر همه‌ی نتایج را انتخاب کرده باشد `allSelected` برابر `true` است. به وجود همه‌ی این فیلدها تکیه نکن؛ فقط مقدارهای مرتبط با محل جاری را بررسی کن. این بدنه از مرورگر می‌آید، پس برای کار با داده‌ی دیدار، شناسه‌ی رکوردها را از Runtime Context بخوان. [قرارداد کامل endpoint](/api-app-endpoints#json-extension)
+`context` بدنه می‌گوید کاربر کجاست: `location` محل اجرا، `locale` زبان فعال دیدار (`fa`، `en` یا `ar`)، و در صفحه‌ی جزئیات `entityId`؛ در اجرای گروهی روی لیست به‌جایش `entityIds` می‌آید و اگر کاربر همه‌ی نتایج را انتخاب کرده باشد `allSelected` برابر `true` است. به وجود همه‌ی این فیلدها تکیه نکن؛ فقط مقدارهای مرتبط با محل جاری را بررسی کن. این بدنه از مرورگر می‌آید، پس برای کار با داده‌ی دیدار، شناسه‌ی رکوردها را از Runtime Context بخوان. [قرارداد کامل endpoint](/api-app-json-extension)
 
 ### قرارداد پاسخ {#response}
 
@@ -190,7 +190,7 @@ JSON modal برای کارهایی مناسب است که با یک فرم سا�
 | `close` | boolean | modal پس از پاسخ بسته شود. |
 | `data` | object | برای `extension.load`: مقدارهای اولیه در `data.values`. |
 
-[قرارداد کامل پاسخ](/api-app-endpoints#json-response)
+[قرارداد کامل پاسخ](/api-app-json-extension#json-response)
 
 ### CORS {#cors}
 

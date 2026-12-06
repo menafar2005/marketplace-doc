@@ -75,7 +75,7 @@ description: مرجع ساختار اکستنشن JSON دیدار نسخه‌ی 
 | `layout` | بله | `form` یا `details` | رفتار محتوا را مشخص می‌کند ([پایین](#layout)). |
 | `title` | خیر | [متن](#localized-text)، غیرخالی | عنوان بالای محتوا. |
 | `description` | خیر | [متن](#localized-text) | توضیح کوتاه زیر عنوان. |
-| `loadOnOpen` | خیر | boolean | اگر `true` باشد، دیدار هنگام باز شدن، داده‌ها را از سرور تو می‌گیرد ([extension.load](/api-app-endpoints#json-load)). |
+| `loadOnOpen` | خیر | boolean | اگر `true` باشد، دیدار هنگام باز شدن، داده‌ها را از سرور تو می‌گیرد ([extension.load](/api-app-json-extension#json-load)). |
 | `sections` | بله | آرایه | یک تا بیست [بخش](#sections). |
 | `submit` | خیر | object | تنظیمات دکمه‌ی ثبت برای فرم ([پایین](#submit)). |
 
@@ -126,7 +126,7 @@ description: مرجع ساختار اکستنشن JSON دیدار نسخه‌ی 
 | `message` | پیام اطلاعاتی، موفق، هشدار یا خطا | `text` (غیرخالی) |
 | `divider` | جداکننده‌ی بصری | - |
 
-مقدار `value` با همان `key` از پاسخ [extension.load](/api-app-endpoints#json-load) سرور تو (`data.values`) خوانده می‌شود. برای `message`، ویژگی `variant` یکی از این مقادیر است:
+مقدار `value` با همان `key` از پاسخ [extension.load](/api-app-json-extension#json-load) سرور تو (`data.values`) خوانده می‌شود. برای `message`، ویژگی `variant` یکی از این مقادیر است:
 
 ```text title="variant"
 info | success | warning | error
@@ -262,10 +262,10 @@ info | success | warning | error
 ## امنیت {#security}
 
 - هیچ راز، کلید خصوصی یا توکن دائمی را داخل ساختار JSON نگذار؛ این فایل به مرورگر کاربر می‌رسد.
-- اعتبارسنجی فرم در دیدار جای اعتبارسنجی سمت سرور تو را نمی‌گیرد. مقادیری که به endpoint تو می‌رسند ورودی کاربرند و باید دوباره چک شوند. [قرارداد endpoint](/api-app-endpoints#json-extension)
+- اعتبارسنجی فرم در دیدار جای اعتبارسنجی سمت سرور تو را نمی‌گیرد. مقادیری که به endpoint تو می‌رسند ورودی کاربرند و باید دوباره چک شوند. [قرارداد endpoint](/api-app-json-extension)
 
 ## بعد از این بخوان {#read-next}
 
 - [JSON modal](/json-modals)
 - [JSON panel](/json-panels)
-- [قرارداد endpoint اکستنشن JSON](/api-app-endpoints#json-extension)
+- [قرارداد endpoint اکستنشن JSON](/api-app-json-extension)

@@ -33,41 +33,41 @@ scopeها را در Developer Hub، تب **OAuth & access scopes** انتخاب 
 
 | Method | endpoint |
 | --- | --- |
-| `GET` | [`/api/v1/proxy/biz-domain/info`](/api-basic#biz-domain-info) |
-| `GET` | [`/api/v1/proxy/activity-types`](/api-basic#activity-types) |
-| `GET` | [`/api/v1/proxy/lost-reasons`](/api-basic#lost-reasons) |
-| `GET` | [`/api/v1/proxy/pipelines/deals`](/api-basic#pipelines-deals)، [`/pipelines/cases`](/api-basic#pipelines-cases) |
-| `GET` | [`/api/v1/proxy/pipeline-stages/deals`](/api-basic#pipeline-stages-deals)، [`/pipeline-stages/cases`](/api-basic#pipeline-stages-cases) |
-| `GET` | [`/api/v1/proxy/labels/deals`](/api-basic#labels-deals)، [`/labels/cases`](/api-basic#labels-cases) |
-| `GET` | [`/api/v1/proxy/users`](/api-basic#users) |
+| `GET` | [`/api/v1/proxy/biz-domain/info`](/api-biz-domain-info) |
+| `GET` | [`/api/v1/proxy/activity-types`](/api-activity-types) |
+| `GET` | [`/api/v1/proxy/lost-reasons`](/api-lost-reasons) |
+| `GET` | [`/api/v1/proxy/pipelines/deals`](/api-pipelines-deals)، [`/pipelines/cases`](/api-pipelines-cases) |
+| `GET` | [`/api/v1/proxy/pipeline-stages/deals`](/api-pipeline-stages-deals)، [`/pipeline-stages/cases`](/api-pipeline-stages-cases) |
+| `GET` | [`/api/v1/proxy/labels/deals`](/api-labels-deals)، [`/labels/cases`](/api-labels-cases) |
+| `GET` | [`/api/v1/proxy/users`](/api-users) |
 
 ### معامله {#deals}
 
 | scope | در Developer Hub | endpointها |
 | --- | --- | --- |
-| `deals` | Deals · Read only | [`GET /api/v1/deals/{dealId}`](/api-deals#deal-get) |
-| `deals.fullaccess` | Deals · Full access | بالا، به‌علاوه‌ی [`PUT /api/v1/deals/{dealId}`](/api-deals#deal-update) |
+| `deals` | Deals · Read only | [`GET /api/v1/deals/{dealId}`](/api-deal-get) |
+| `deals.fullaccess` | Deals · Full access | بالا، به‌علاوه‌ی [`PUT /api/v1/deals/{dealId}`](/api-deal-update) |
 
 ### پرونده {#cases}
 
 | scope | در Developer Hub | endpointها |
 | --- | --- | --- |
-| `cases` | Cases · Read only | [`GET /api/v1/cases/{caseId}`](/api-cases#case-get) |
-| `cases.fullaccess` | Cases · Full access | بالا، به‌علاوه‌ی [`PUT /api/v1/cases/{caseId}`](/api-cases#case-update) |
+| `cases` | Cases · Read only | [`GET /api/v1/cases/{caseId}`](/api-case-get) |
+| `cases.fullaccess` | Cases · Full access | بالا، به‌علاوه‌ی [`PUT /api/v1/cases/{caseId}`](/api-case-update) |
 
 ### شخص و شرکت {#contacts}
 
 | scope | در Developer Hub | endpointها |
 | --- | --- | --- |
-| `contacts` | Contacts · Read only | [`GET /api/v1/contacts/persons/{personId}`](/api-contacts#person-get)، [`GET /api/v1/contacts/companies/{companyId}`](/api-contacts#company-get) |
-| `contacts.fullaccess` | Contacts · Full access | بالا، به‌علاوه‌ی [`PUT` شخص](/api-contacts#person-update) و [`PUT` شرکت](/api-contacts#company-update) |
+| `contacts` | Contacts · Read only | [`GET /api/v1/contacts/persons/{personId}`](/api-person-get)، [`GET /api/v1/contacts/companies/{companyId}`](/api-company-get) |
+| `contacts.fullaccess` | Contacts · Full access | بالا، به‌علاوه‌ی [`PUT` شخص](/api-person-update) و [`PUT` شرکت](/api-company-update) |
 
 ### فعالیت و یادداشت {#activities}
 
 | scope | در Developer Hub | endpointها |
 | --- | --- | --- |
-| `activities` | Activities · Read only | [`POST /api/v1/activities/search`](/api-activities#activity-search)، [`GET /api/v1/activities/{activityId}`](/api-activities#activity-get) |
-| `activities.fullaccess` | Activities · Full access | بالا، به‌علاوه‌ی [ساخت](/api-activities#activity-create) و [ویرایش](/api-activities#activity-update) فعالیت، [ساخت](/api-activities#note-create) و [ویرایش](/api-activities#note-update) یادداشت |
+| `activities` | Activities · Read only | [`POST /api/v1/activities/search`](/api-activity-search)، [`GET /api/v1/activities/{activityId}`](/api-activity-get) |
+| `activities.fullaccess` | Activities · Full access | بالا، به‌علاوه‌ی [ساخت](/api-activity-create) و [ویرایش](/api-activity-update) فعالیت، [ساخت](/api-note-create) و [ویرایش](/api-note-update) یادداشت |
 
 ## وقتی scope کافی نیست {#denied}
 

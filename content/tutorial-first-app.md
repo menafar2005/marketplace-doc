@@ -138,7 +138,7 @@ Content-Type: application/json
 }
 ```
 
-قالب بدنه و پاسخ را [قرارداد endpoint اکستنشن JSON](/api-app-endpoints#json-extension) تعیین می‌کند. قرارداد منتشرشده‌ی تیم فنی نمی‌گوید `launchCode` در این درخواست کجا می‌آید؛ این آموزش فرض می‌کند مثل بقیه‌ی اکستنشن‌ها در query است ([هنوز مستند نشده](/json-modals#open)).
+قالب بدنه و پاسخ را [قرارداد endpoint اکستنشن JSON](/api-app-json-extension) تعیین می‌کند. قرارداد منتشرشده‌ی تیم فنی نمی‌گوید `launchCode` در این درخواست کجا می‌آید؛ این آموزش فرض می‌کند مثل بقیه‌ی اکستنشن‌ها در query است ([هنوز مستند نشده](/json-modals#open)).
 
 این کد عمداً بی‌ارزش است: یک‌بارمصرف است، زود منقضی می‌شود و بدون Client secret به هیچ کاری نمی‌آید. سرور تو آن را همراه credentialها به مارکت‌پلیس می‌فرستد و در جواب **Runtime Token** و **Runtime Context** این اجرا را می‌گیرد. این کد را به `server.js` اضافه کن:
 
@@ -262,9 +262,9 @@ async function createMeeting(inviterEmail, description) {
 
 در این کد چند قرارداد دیدار هست که باید دقیق رعایتشان کنی:
 
-- **یادداشت با مدل `Activity` ساخته می‌شود**؛ `ActivityTypeId` برای یادداشت GUID خالی است، `IsDone` باید `true` باشد و متن در `ResultNote` می‌رود. نام فیلدها به حروف بزرگ و کوچک حساس‌اند. [API ساخت یادداشت](/api-activities#note-create)
+- **یادداشت با مدل `Activity` ساخته می‌شود**؛ `ActivityTypeId` برای یادداشت GUID خالی است، `IsDone` باید `true` باشد و متن در `ResultNote` می‌رود. نام فیلدها به حروف بزرگ و کوچک حساس‌اند. [API ساخت یادداشت](/api-note-create)
 - **`DealId` باید همان معامله‌ی context باشد.** اگر شناسه‌ی معامله‌ی دیگری بفرستی، مارکت‌پلیس با `403` و کد `RUNTIME_ENTITY_ACCESS_DENIED` رد می‌کند.
-- **جواب endpoint به فرم JSON یک قرارداد ثابت دارد**: `ok` الزامی است، `message` همان متنی است که کاربر در دیدار می‌بیند، `errors` خطای هر فیلد را با key همان فیلد می‌گوید و `close` modal را می‌بندد. [قرارداد پاسخ JSON modal](/api-app-endpoints#json-response)
+- **جواب endpoint به فرم JSON یک قرارداد ثابت دارد**: `ok` الزامی است، `message` همان متنی است که کاربر در دیدار می‌بیند، `errors` خطای هر فیلد را با key همان فیلد می‌گوید و `close` modal را می‌بندد. [قرارداد پاسخ JSON modal](/api-app-json-extension#json-response)
 
 حالا سرور را اجرا کن تا دیدار بتواند صدایش بزند:
 

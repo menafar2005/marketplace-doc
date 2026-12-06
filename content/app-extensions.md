@@ -21,7 +21,7 @@ description: اکستنشن‌های مارکت‌پلیس دیدار؛ Links، 
 فرق اصلی در این است که دیدار چطور با اکستنشن حرف می‌زند:
 
 - **اکستنشن JSON** (JSON modal و JSON panel): دیدار ساختار JSON تو را رندر می‌کند و endpoint تو را با `POST` و رویدادهای `extension.load` و `extension.submit` صدا می‌زند. [ساختار JSON اکستنشن](/json-extension-schema)
-- **iframe و لینک** (Custom UI و Links): دیدار آدرس تو را باز می‌کند و پارامترهای `didar_*` (مثل `didar_locale` و `didar_runtime_id`) را به آن اضافه می‌کند. [پارامترهای آدرس](/api-app-endpoints#url-params)
+- **iframe و لینک** (Custom UI و Links): دیدار آدرس تو را باز می‌کند و پارامترهای `didar_*` (مثل `didar_locale` و `didar_runtime_id`) را به آن اضافه می‌کند. [پارامترهای آدرس](/api-app-launch#url-params)
 - صفحه‌ی iframe اگر بخواهد از داخل دیدار toast نشان بدهد، از کاربر تأیید بگیرد یا modal جاری را ببندد، از [Marketplace SDK](/marketplace-sdk) استفاده می‌کند.
 
 ## انواع اکستنشن {#types}

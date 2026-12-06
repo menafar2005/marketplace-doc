@@ -7,7 +7,7 @@ import { dirname, join } from "node:path";
 const root = join(dirname(fileURLToPath(import.meta.url)), "..");
 execSync("node scripts/build.mjs", { cwd: root, stdio: "ignore" });
 const { default: worker } = await import("../src/worker.js");
-const { pages, spec } = await import("../src/generated/content.js");
+const { apiGroups, pages, spec } = await import("../src/generated/content.js");
 
 const ORIGIN = "https://docs.test";
 const get = (p) => worker.fetch(new Request(ORIGIN + p));
@@ -76,6 +76,7 @@ test("search_docs finds launch code docs", async () => {
 test("get_api_spec resolves by id, by method+path with real ids, and by query", async () => {
   const byId = JSON.parse((await call("get_api_spec", { id: "deal-update" })).content[0].text);
   assert.equal(byId.method, "PUT");
+  assert.equal(byId.docs, `${ORIGIN}/api-deal-update`);
   assert.ok(byId.params.find((p) => p.name === "Deal.PipelineStageId" && p.required));
   const byPath = JSON.parse((await call("get_api_spec", { method: "PUT", path: "/api/v1/contacts/persons/abc-123" })).content[0].text);
   assert.equal(byPath.id, "person-update");
@@ -133,15 +134,16 @@ test("parameter descriptions come verbatim from the Didar docs (no shortening)",
     assert.equal(mine.description, p.description, p.name);
     assert.deepEqual(mine.sections, p.sections, p.name);
   }
-  const html = await (await get("/api-deals")).text();
+  const html = await (await get("/api-deal-update")).text();
   assert.match(html, /وابستگی‌ها/);
-  assert.match(html, /<details class="children"/);
+  assert.match(html, /<details class="children">/);
   assert.match(html, /class="ep-copy"/);
 });
 
-test("code tabs render on API pages and the MCP page with ChatGPT and Codex", async () => {
-  const api = await (await get("/api-deals")).text();
-  assert.match(api, /class="cb-tab"[^>]*data-label="Python"/);
+test("API sample language picker and MCP code tabs render", async () => {
+  const api = await (await get("/api-deal-update")).text();
+  assert.match(api, /class="cb-select"/);
+  assert.match(api, /<option value="Python"/);
   const mcp = await (await get("/build-with-mcp")).text();
   for (const l of ["Claude Code", "Claude", "ChatGPT", "Codex", "Cursor", "VS Code"]) assert.match(mcp, new RegExp(`data-label="${l}"`), l);
   assert.match(mcp, /https:\/\/docs\.test\/mcp/);
@@ -156,10 +158,11 @@ test("header has no GitHub or llms.txt links", async () => {
 test("marketplace install and token endpoints are in the API reference", async () => {
   const auth = spec.groups.find((g) => g.id === "marketplace");
   assert.deepEqual(auth.endpoints.map((e) => e.id), ["complete-installation", "runtime-token"]);
-  const html = await (await get("/api-auth")).text();
-  assert.match(html, /https:\/\/app\.didar\.me\/api\/MarketplaceInstall\/CompleteInstallation/);
-  assert.match(html, /https:\/\/marketplace\.didar\.me\/api\/v1\/runtime\/token/);
-  assert.match(html, /فیلدهای پاسخ/);
+  const install = await (await get("/api-complete-installation")).text();
+  const token = await (await get("/api-runtime-token")).text();
+  assert.match(install, /https:\/\/app\.didar\.me\/api\/MarketplaceInstall\/CompleteInstallation/);
+  assert.match(token, /https:\/\/marketplace\.didar\.me\/api\/v1\/runtime\/token/);
+  assert.match(token, /فیلدهای پاسخ/);
   const tok = JSON.parse((await call("get_api_spec", { method: "POST", path: "/api/v1/runtime/token" })).content[0].text);
   assert.equal(tok.id, "runtime-token");
   assert.equal(tok.url, "https://marketplace.didar.me/api/v1/runtime/token");
@@ -182,14 +185,40 @@ test("every page in the sidebar exists and every page is in the sidebar", async 
     assert.match(html, new RegExp(`href="/${s}"`), s);
   }
   const api = await (await get("/api-concepts")).text();
-  for (const s of ["api-concepts", "api-requests", "api-responses", "errors", "api-auth", "api-app-endpoints", "api-basic", "api-deals", "api-cases", "api-contacts", "api-activities"]) {
-    assert.match(api, new RegExp(`href="/${s}"`), s);
+  const sidebar = /<nav class="sidebar"[\s\S]*?<\/nav>/.exec(api)[0];
+  assert.equal([...sidebar.matchAll(/<details class="api-nav-group"/g)].length, apiGroups.length + 1);
+  for (const s of ["api-concepts", "api-requests", "api-responses", "errors", ...apiGroups.flatMap((group) => group.items)]) {
+    assert.match(sidebar, new RegExp(`href="/${s}"`), s);
   }
 });
 
-test("every page is reachable from the sidebar", async () => {
+test("every page is linked from the guide or API entry pages", async () => {
   const navHtml = (await (await get("/getting-started")).text()) + (await (await get("/api-concepts")).text());
   for (const p of pages) assert.match(navHtml, new RegExp(`href="/${p.slug}"`), p.slug);
+});
+
+test("API catalogs link to standalone endpoint pages and preserve legacy anchors", async () => {
+  const covered = new Set();
+  for (const group of apiGroups) {
+    const catalog = await (await get(`/${group.slug}`)).text();
+    assert.doesNotMatch(catalog, /<article class="endpoint"/);
+    for (const slug of group.items) {
+      assert.ok(!covered.has(slug), slug);
+      covered.add(slug);
+      assert.match(catalog, new RegExp(`href="/${slug}" data-legacy-anchors="`), slug);
+      const { method, html, anchors } = pages.find((p) => p.slug === slug);
+      assert.deepEqual([...html.matchAll(/<article class="endpoint" id="([^"]+)"/g)].map((match) => match[1]), [anchors[0]], slug);
+      assert.match(html, new RegExp(`class="m [^"]+" dir="ltr">${method}<`), slug);
+      const page = await (await get(`/${slug}`)).text();
+      assert.match(page, new RegExp(`<details class="api-nav-group" open><summary>${group.title}</summary>[^]*?href="/${slug}" aria-current="page"`), slug);
+    }
+  }
+  assert.equal(covered.size, spec.groups.flatMap((g) => g.endpoints).length + 4);
+  const extension = pages.find((p) => p.slug === "api-app-json-extension");
+  assert.match(extension.html, /<option value="extension\.load"/);
+  assert.match(extension.html, /<option value="extension\.submit"/);
+  assert.match(extension.html, /id="json-extension-body--context"/);
+  assert.doesNotMatch(extension.md, /sample=|<!--api-fields:/);
 });
 
 test("screenshots and flowcharts referenced in pages exist in public/", async () => {
@@ -247,13 +276,14 @@ test("SDK and JSON extension schema pages render and the schema files are served
 });
 
 test("JSON extension pages use the new contract (no succeeded/payload, POST CORS)", async () => {
-  for (const slug of ["json-modals", "json-panels", "api-app-endpoints", "tutorial-first-app"]) {
+  for (const slug of ["json-modals", "json-panels", "api-app-json-extension", "tutorial-first-app"]) {
     const md = pages.find((p) => p.slug === slug).md;
     assert.ok(!/"succeeded": (true|false),\s*\n\s*"message"/.test(md), `${slug} still uses the old {succeeded, message} form response`);
     assert.ok(!md.includes('"Access-Control-Allow-Methods": "GET, OPTIONS"') && !md.includes("Access-Control-Allow-Methods: GET, OPTIONS"), `${slug} CORS`);
   }
-  const ep = pages.find((p) => p.slug === "api-app-endpoints").md;
-  for (const s of ["extension.load", "extension.submit", "didar_runtime_id", "allSelected"]) assert.ok(ep.includes(s), s);
+  const ep = pages.find((p) => p.slug === "api-app-json-extension").md;
+  for (const s of ["extension.load", "extension.submit", "allSelected"]) assert.ok(ep.includes(s), s);
+  assert.match(pages.find((p) => p.slug === "api-app-launch").md, /didar_runtime_id/);
 });
 
 test("extension locations follow the tech team's six locations", () => {

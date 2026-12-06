@@ -71,22 +71,26 @@ const CHECK_ICON =
   '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
 
 /** بلوک کد تب‌دار: items = [{label, lang, code}] */
-export function codeTabs(items, { group = "" } = {}) {
+export function codeTabs(items, { group = "", compact = false } = {}) {
   const tabs = items
     .map(
       (it, i) =>
         `<button class="cb-tab" type="button" role="tab" aria-selected="${i === 0}" data-label="${escapeHtml(it.label)}">${escapeHtml(it.label)}</button>`
     )
     .join("");
+  const controls = !compact ? `<div class="cb-tabs" role="tablist">${tabs}</div>` : items.length === 1
+    ? `<span class="cb-caption" dir="auto">${escapeHtml(items[0].label)}</span>`
+    : `<select class="cb-select" aria-label="انتخاب نمونه">${items.map(({ label }) =>
+        `<option value="${escapeHtml(label)}" dir="auto">${escapeHtml(label)}</option>`).join("")}</select>`;
   const panels = items
     .map(
       (it, i) =>
-        `<pre class="cb-panel" role="tabpanel" data-label="${escapeHtml(it.label)}"${i ? " hidden" : ""} tabindex="0"><code class="language-${escapeHtml(normalizeLang(it.lang))}">${highlight(it.code.replace(/\n$/, ""), it.lang)}</code></pre>`
+        `<pre class="cb-panel" ${compact ? `aria-label="${escapeHtml(it.label)}"` : 'role="tabpanel"'} data-label="${escapeHtml(it.label)}"${i ? " hidden" : ""} tabindex="0"><code class="language-${escapeHtml(normalizeLang(it.lang))}">${highlight(it.code.replace(/\n$/, ""), it.lang)}</code></pre>`
     )
     .join("");
   return (
     `<figure class="cb" dir="ltr"${group ? ` data-group="${escapeHtml(group)}"` : ""}>` +
-    `<div class="cb-bar"><div class="cb-tabs" role="tablist">${tabs}</div>` +
+    `<div class="cb-bar">${controls}` +
     `<button class="cb-copy" type="button" aria-label="کپی کد"><span class="i-copy">${COPY_ICON}</span><span class="i-done">${CHECK_ICON}</span></button></div>` +
     `<div class="cb-body">${panels}</div></figure>`
   );

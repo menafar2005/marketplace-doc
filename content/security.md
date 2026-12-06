@@ -22,7 +22,7 @@ description: نگهداری secretها، مرز اعتماد Runtime Context، C
 
 ## به چه چیزی اعتماد کنی؟ {#trust}
 
-- تنها context معتبر، پاسخ [`/api/v1/runtime/token`](/api-auth#runtime-token) است. شناسه‌ای که از query، فرم یا frontend می‌آید context امنیتی نیست.
+- تنها context معتبر، پاسخ [`/api/v1/runtime/token`](/api-runtime-token) است. شناسه‌ای که از query، فرم یا frontend می‌آید context امنیتی نیست.
 - `values` فرم JSON (و `payload` در Runtime Context) ورودی کاربر است: الزامی بودن، نوع، طول و قالب را در backend دوباره چک کن و HTML ورودی را sanitize کن.
 - در صفحه‌ی تنظیمات، `BizDomainId` را از query نپذیر؛ آن را با همان token از [`biz-domain/info`](/app-settings#key) بگیر.
 - در Custom UI، token را به مرورگر نفرست؛ آن را در [session کوتاه سمت سرور](/custom-ui-extensions#security) نگه دار و cookie آن را `HttpOnly`، `Secure` و `SameSite=None` کن.

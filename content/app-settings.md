@@ -72,7 +72,7 @@ curl --location 'https://marketplace.didar.me/api/v1/proxy/biz-domain/info' \
 --header 'Accept: application/json'
 ```
 
-`data.Response.Id` همان شناسه‌ی BizDomain است و می‌توانی تنظیمات را با آن ذخیره کنی. این endpoint با scope اطلاعات پایه کار می‌کند که همیشه فعال است. [API اطلاعات BizDomain](/api-basic#biz-domain-info)
+`data.Response.Id` همان شناسه‌ی BizDomain است و می‌توانی تنظیمات را با آن ذخیره کنی. این endpoint با scope اطلاعات پایه کار می‌کند که همیشه فعال است. [API اطلاعات BizDomain](/api-biz-domain-info)
 
 ## الگوی پیشنهادی {#pattern}
 

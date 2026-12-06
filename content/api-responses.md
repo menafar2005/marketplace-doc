@@ -53,7 +53,7 @@ description: envelope استاندارد پاسخ مارکت‌پلیس دیدا
 
 ## data در دریافت Runtime Token {#token}
 
-پاسخ `/api/v1/runtime/token` هم همین envelope را دارد، ولی `data` مستقیم `accessToken`، `tokenType`، `expiresInSeconds` و `context` است (بدون `Response`). [فیلدها](/api-auth#runtime-token)
+پاسخ `/api/v1/runtime/token` هم همین envelope را دارد، ولی `data` مستقیم `accessToken`، `tokenType`، `expiresInSeconds` و `context` است (بدون `Response`). [فیلدها](/api-runtime-token)
 
 ## پاسخ تکمیل نصب {#complete-installation}
 
@@ -70,4 +70,4 @@ description: envelope استاندارد پاسخ مارکت‌پلیس دیدا
 }
 ```
 
-[همه‌ی فیلدها](/api-auth#complete-installation)
+[همه‌ی فیلدها](/api-complete-installation)

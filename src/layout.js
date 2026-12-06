@@ -1,6 +1,6 @@
 // قالب HTML صفحه‌ها: ساختار و رفتار Claude Platform Docs (هدر با تب، سایدبار ثابت با جستجو، TOC سمت مقابل)
 // با تم رنگی دیدار و جهت راست‌چین.
-import { pages, meta } from "./generated/content.js";
+import { apiGroups, pages, meta } from "./generated/content.js";
 import { codeTabs } from "./codeblock.js";
 
 export const esc = (s) =>
@@ -44,14 +44,14 @@ const NAV = {
   ],
   api: [
     { title: "مفاهیم پایه", items: ["api-concepts", "api-requests", "api-responses", "errors"] },
-    { title: "نصب و اجرا", items: ["api-auth", "api-app-endpoints"] },
-    { title: "داده‌ی دیدار", items: ["api-basic", "api-deals", "api-cases", "api-contacts", "api-activities"] },
+    ...apiGroups,
   ],
 };
 export const bySlug = new Map(pages.map((p) => [p.slug, p]));
-export const tabOf = (slug) => (NAV.api.some((g) => g.items.includes(slug)) ? "api" : "guide");
+const inGroup = (group, slug) => group.slug === slug || group.items.includes(slug);
+export const tabOf = (slug) => (NAV.api.some((g) => inGroup(g, slug)) ? "api" : "guide");
 const groupOf = (slug) => {
-  for (const t of Object.keys(NAV)) for (const g of NAV[t]) if (g.items.includes(slug)) return g.title;
+  for (const groups of Object.values(NAV)) for (const g of groups) if (inGroup(g, slug)) return g.title;
   return slug === "build-with-mcp" ? "MCP دیدار" : "داک";
 };
 export const mcpUrl = (origin) => `${origin}/mcp`;
@@ -95,21 +95,19 @@ function footer() {
 }
 
 function sidebar(currentSlug, tab) {
-  const groups = NAV[tab]
-    .map(
-      (g) =>
-        `<p class="nav-group">${g.title}</p><ul class="nav-list">` +
-        g.items
-          .map((slug) => {
-            const p = bySlug.get(slug);
-            return p ? `<li><a href="/${slug}"${slug === currentSlug ? ' aria-current="page"' : ""}>${esc(p.title)}</a></li>` : "";
-          })
-          .join("") +
-        `</ul>`
-    )
-    .join("");
+  const groups = NAV[tab].map((group) => {
+    const links = group.items.map((slug) => {
+      const p = bySlug.get(slug);
+      if (!p) return "";
+      const method = p.method ? `<span class="nav-method" dir="ltr">${esc(p.method)}</span>` : "";
+      return `<li><a href="/${slug}"${slug === currentSlug ? ' aria-current="page"' : ""}><span>${esc(p.title)}</span>${method}</a></li>`;
+    }).join("");
+    const list = `<ul class="nav-list">${links}</ul>`;
+    if (tab !== "api") return `<p class="nav-group">${esc(group.title)}</p>${list}`;
+    return `<details class="api-nav-group"${inGroup(group, currentSlug) ? " open" : ""}><summary>${esc(group.title)}</summary>${list}</details>`;
+  }).join("");
   return (
-    `<nav class="sidebar" aria-label="فهرست داک"><details open><summary>فهرست داک</summary>` +
+    `<nav class="sidebar" aria-label="فهرست داک"><details class="sidebar-menu" open><summary>فهرست داک</summary>` +
     `<div class="search" role="search"><label>${I.search}<span class="sr">جستجو</span>` +
     `<input id="q" type="search" placeholder="جستجو" autocomplete="off" aria-controls="results"><kbd dir="ltr">Ctrl K</kbd></label>` +
     `<div id="results" class="search-results" hidden></div></div>` +
@@ -147,7 +145,7 @@ function pager(slug) {
 }
 
 function tocHtml(page) {
-  if (page.type === "api" || page.toc.length < 2) return `<aside class="toc" aria-hidden="true"></aside>`;
+  if (!page.toc || page.toc.length < 2) return `<aside class="toc" aria-hidden="true"></aside>`;
   return (
     `<aside class="toc" aria-label="در این صفحه"><ul>` +
     page.toc.map((t) => `<li class="l${t.level || 2}"><a href="#${t.id}">${esc(t.text)}</a></li>`).join("") +
@@ -173,10 +171,14 @@ export function renderPage(page, origin) {
     const hints = items.map((it) => `<p class="hint" data-for="${esc(it.label)}">${it.hint}</p>`).join("");
     body = body.replace("<!--MCP_TABS-->", `<div class="mcp-hints">${hints}</div>` + codeTabs(items.map(({ hint, ...r }) => r)));
   }
+  const actions = `<button class="pill-btn" id="copy-md" type="button" data-src="/${page.slug}.md">${I.copy}<span>کپی صفحه</span></button>`;
+  const group = isApi && apiGroups.find((group) => group.items.includes(page.slug));
+  const crumb = group ? `<a href="/${group.slug}">${esc(group.title)}</a>` : esc(groupOf(page.slug));
   const main =
-    `<p class="crumb">${esc(groupOf(page.slug))}</p>` +
-    `<div class="title-row"><h1>${esc(page.title)}</h1><button class="pill-btn" id="copy-md" type="button" data-src="/${page.slug}.md">${I.copy}<span>کپی صفحه</span></button></div>` +
-    `<p class="lead">${esc(page.lead)}</p><div class="prose">${body}</div>${pager(page.slug)}`;
+    `<div class="${isApi ? "ep-header" : "page-header"}"><p class="crumb">${crumb}</p>` +
+    `<div class="title-row"><h1>${esc(page.title)}</h1>${actions}</div></div>` +
+    (isApi ? "" : `<p class="lead">${esc(page.lead)}</p>`) +
+    `<div class="prose">${body}</div>${pager(page.slug)}`;
   return shell({
     title: `${page.title} — Didar Developers`, description: page.description, origin, path: "/" + page.slug,
     tab, slug: page.slug, main, wide: isApi, toc: tocHtml(page),

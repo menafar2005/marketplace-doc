@@ -152,4 +152,4 @@ curl --location 'https://app.didar.me/api/MarketplaceInstall/CompleteInstallatio
 
 - [پارامتر state](/state-parameter): جلوگیری از callback جعلی.
 - [Runtime Token](/runtime-token): قدم بعدی، وقتی کاربر از پلاگین استفاده می‌کند.
-- [مرجع API: تکمیل نصب](/api-auth#complete-installation)
+- [مرجع API: تکمیل نصب](/api-complete-installation)

@@ -98,7 +98,7 @@ endpoint تو مقدار هر آیتم `value` را با همان `key` در `da
 }
 ```
 
-این درخواست هم مثل JSON modal با fetch مرورگر فرستاده می‌شود، پس endpoint باید HTTPS باشد و [CORS](/json-modals#cors) را برای مبدأهای رسمی دیدار باز کند. قرارداد کامل: [extension.load](/api-app-endpoints#json-load)
+این درخواست هم مثل JSON modal با fetch مرورگر فرستاده می‌شود، پس endpoint باید HTTPS باشد و [CORS](/json-modals#cors) را برای مبدأهای رسمی دیدار باز کند. قرارداد کامل: [extension.load](/api-app-json-extension#json-load)
 
 ## JSON panel را چطور اضافه کنم؟ {#add}
 

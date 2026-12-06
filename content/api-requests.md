@@ -10,8 +10,8 @@ description: دامنه‌ها، احراز هویت، هدرها، شناسه �
 
 | دامنه | endpointها |
 | --- | --- |
-| `https://app.didar.me` | فقط [تکمیل نصب](/api-auth#complete-installation) |
-| `https://marketplace.didar.me` | [دریافت Runtime Token](/api-auth#runtime-token) و همه‌ی APIهای داده |
+| `https://app.didar.me` | فقط [تکمیل نصب](/api-complete-installation) |
+| `https://marketplace.didar.me` | [دریافت Runtime Token](/api-runtime-token) و همه‌ی APIهای داده |
 
 همه‌ی درخواست‌ها روی HTTPS هستند.
 

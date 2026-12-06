@@ -8,7 +8,7 @@ import { validateJsonExtension } from "./json-extension.js";
 
 const SUPPORTED = ["2025-06-18", "2025-03-26", "2024-11-05"];
 const bySlug = new Map(pages.map((p) => [p.slug, p]));
-const endpoints = spec.groups.flatMap((g) => g.endpoints.map((e) => ({ ...e, group: g.id, page: g.page })));
+const endpoints = spec.groups.flatMap((g) => g.endpoints.map((e) => ({ ...e, page: `api-${e.id}` })));
 
 const text = (t, isError = false) => ({ content: [{ type: "text", text: t }], ...(isError ? { isError: true } : {}) });
 const json = (v) => text(JSON.stringify(v, null, 2));
@@ -61,7 +61,7 @@ const TOOLS = [
     inputSchema: { type: "object", properties: { id: { type: "string", description: "مثل deal-update" }, method: { type: "string" }, path: { type: "string", description: "مثل /api/v1/deals/{dealId} یا با شناسه‌ی واقعی" }, query: { type: "string", description: "عبارت آزاد، مثل «ویرایش معامله»" } } },
     run: (a, o) => {
       if (!a.id && !a.path && !a.query) {
-        return json(endpoints.map((e) => ({ id: e.id, method: e.method, path: e.path, title: e.title, summary: e.summary, scope: e.scope, url: `${o}/${e.page}#${e.id}` })));
+        return json(endpoints.map((e) => ({ id: e.id, method: e.method, path: e.path, title: e.title, summary: e.summary, scope: e.scope, url: `${o}/${e.page}` })));
       }
       const norm = (p) => String(p).split("?")[0].replace(/\/+$/, "").replace(/\/\{[^}]+\}/g, "/{}").toLowerCase();
       let hit = null;
@@ -87,7 +87,7 @@ const TOOLS = [
         auth: hit.auth === "client" ? "بدون Bearer؛ ClientId و ClientSecret اپ در بدنه (فقط backend)" : "Authorization: Bearer <Runtime Token>",
         bodyNote: hit.bodyNote ?? null, params,
         ...(hit.responseFields ? { responseFields: hit.responseFields } : {}), ...(hit.notes?.length ? { notes: hit.notes } : {}), ...(hit.errors ? { errors: hit.errors } : {}),
-        exampleRequest: hit.request, exampleResponse: hit.response, docs: `${o}/${hit.page}#${hit.id}`,
+        exampleRequest: hit.request, exampleResponse: hit.response, docs: `${o}/${hit.page}`,
       });
     },
   },
@@ -101,7 +101,7 @@ const TOOLS = [
     name: "list_extensions",
     description: "نوع محتوا، surface و locationهای اکستنشن، و انواع صفحه‌ی تنظیمات.",
     inputSchema: { type: "object", properties: {} },
-    run: (_a, o) => json({ developerHubTypes: spec.platform.developerHubExtensionTypes, capacity: spec.platform.extensionCapacity, contentTypes: spec.platform.extensionContentTypes, surfaceTypes: spec.platform.extensionSurfaceTypes, locations: spec.platform.extensionLocations, settingsPageTypes: spec.platform.settingsPageTypes, runtimeContextFields: spec.platform.runtimeContextFields, urlParams: spec.platform.extensionUrlParams, jsonExtensionEvents: spec.platform.jsonExtensionEvents, docs: [`${o}/app-extensions`, `${o}/app-settings`, `${o}/runtime-token`, `${o}/api-app-endpoints#url-params`, `${o}/api-app-endpoints#json-extension`] }),
+    run: (_a, o) => json({ developerHubTypes: spec.platform.developerHubExtensionTypes, capacity: spec.platform.extensionCapacity, contentTypes: spec.platform.extensionContentTypes, surfaceTypes: spec.platform.extensionSurfaceTypes, locations: spec.platform.extensionLocations, settingsPageTypes: spec.platform.settingsPageTypes, runtimeContextFields: spec.platform.runtimeContextFields, urlParams: spec.platform.extensionUrlParams, jsonExtensionEvents: spec.platform.jsonExtensionEvents, docs: [`${o}/app-extensions`, `${o}/app-settings`, `${o}/runtime-token`, `${o}/api-app-launch#url-params`, `${o}/api-app-json-extension`] }),
   },
   {
     name: "get_json_extension_schema",

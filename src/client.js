@@ -12,10 +12,13 @@ export const clientJs = `
   // ---- بلوک‌های کد: انتخاب تب برای همه‌ی بلوک‌هایی که همان زبان را دارند ----
   function select(label, root) {
     $all(".cb", root).forEach(function (cb) {
-      var has = $all(".cb-tab", cb).some(function (t) { return t.getAttribute("data-label") === label; });
+      var panels = $all(".cb-panel", cb);
+      var has = panels.some(function (p) { return p.getAttribute("data-label") === label; });
       if (!has) return;
+      var dropdown = $(".cb-select", cb);
+      if (dropdown) dropdown.value = label;
       $all(".cb-tab", cb).forEach(function (t) { t.setAttribute("aria-selected", String(t.getAttribute("data-label") === label)); });
-      $all(".cb-panel", cb).forEach(function (p) { p.hidden = p.getAttribute("data-label") !== label; });
+      panels.forEach(function (p) { p.hidden = p.getAttribute("data-label") !== label; });
     });
     $all(".hint").forEach(function (h) { h.classList.toggle("on", h.getAttribute("data-for") === label); });
   }
@@ -23,6 +26,17 @@ export const clientJs = `
   if (saved) select(saved);
   var firstHint = $(".hint");
   if (firstHint && !$(".hint.on")) { var sel = $(".cb-tab[aria-selected=true]"); if (sel) select(sel.getAttribute("data-label")); }
+
+  $all(".cb-select").forEach(function (dropdown) {
+    dropdown.addEventListener("change", function () {
+      if (dropdown.closest('[data-group="api-language"]')) {
+        select(dropdown.value);
+        store.set("codeTab", dropdown.value);
+      } else {
+        select(dropdown.value, dropdown.closest(".ep-example"));
+      }
+    });
+  });
 
   doc.addEventListener("click", function (e) {
     var tab = e.target.closest && e.target.closest(".cb-tab");
@@ -74,7 +88,7 @@ export const clientJs = `
   });
 
   // ---- سایدبار جمع‌شونده روی موبایل + آیتم فعال در دید ----
-  var det = $(".sidebar details");
+  var det = $(".sidebar-menu");
   if (det && matchMedia("(max-width: 900px)").matches) det.open = false;
   var cur = $(".nav-list a[aria-current]");
   var sb = $(".sidebar");
@@ -82,6 +96,30 @@ export const clientJs = `
     var top = cur.getBoundingClientRect().top - sb.getBoundingClientRect().top;
     if (top > sb.clientHeight - 80) sb.scrollTop = top - 120;
   }
+
+  // ---- حفظ لینک‌های قدیمی گروه‌ها و نمایش فیلدهای لینک‌شده ----
+  function followEndpointHash() {
+    var hash = location.hash.slice(1);
+    if (!hash) return;
+    var legacy = $all(".api-catalog [data-legacy-anchors]").find(function (link) {
+      var anchors = link.dataset.legacyAnchors.split(" ");
+      return anchors.includes(hash) || hash.startsWith(anchors[0] + "--");
+    });
+    if (legacy) {
+      var target = hash === legacy.dataset.legacyAnchors.split(" ")[0] ? "" : "#" + hash;
+      location.replace(legacy.getAttribute("href") + location.search + target);
+      return;
+    }
+    var field = doc.getElementById(hash);
+    if (!field || !field.matches(".param")) return;
+    var nested = false;
+    for (var parent = field.parentElement; parent; parent = parent.parentElement) {
+      if (parent.matches("details.children") && !parent.open) { parent.open = true; nested = true; }
+    }
+    if (nested) field.scrollIntoView();
+  }
+  followEndpointHash();
+  window.addEventListener("hashchange", followEndpointHash);
 
   // ---- جستجو ----
   var q = $("#q"), box = $("#results"), timer, seq = 0;

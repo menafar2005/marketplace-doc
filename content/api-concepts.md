@@ -18,23 +18,26 @@ description: دامنه‌ها، دو نوع احراز هویت (credentials ا
 
 | Method | URL | کار |
 | --- | --- | --- |
-| `POST` | `https://app.didar.me/api/MarketplaceInstall/CompleteInstallation` | [تکمیل نصب](/api-auth#complete-installation) |
-| `POST` | `https://marketplace.didar.me/api/v1/runtime/token` | [دریافت Runtime Token](/api-auth#runtime-token) |
-| `GET` | `/api/v1/proxy/biz-domain/info` | [اطلاعات BizDomain](/api-basic#biz-domain-info) |
-| `GET` | `/api/v1/proxy/activity-types` | [انواع فعالیت](/api-basic#activity-types) |
-| `GET` | `/api/v1/proxy/lost-reasons` | [دلایل شکست معامله](/api-basic#lost-reasons) |
-| `GET` | `/api/v1/proxy/pipelines/deals` و `/cases` | [کاریزها](/api-basic#pipelines-deals) |
-| `GET` | `/api/v1/proxy/pipeline-stages/deals` و `/cases` | [مراحل کاریز](/api-basic#pipeline-stages-deals) |
-| `GET` | `/api/v1/proxy/labels/deals` و `/cases` | [برچسب‌ها](/api-basic#labels-deals) |
-| `GET` | `/api/v1/proxy/users` | [کاربران](/api-basic#users) |
-| `GET` / `PUT` | `/api/v1/deals/{dealId}` | [دریافت](/api-deals#deal-get) و [ویرایش](/api-deals#deal-update) معامله |
-| `GET` / `PUT` | `/api/v1/cases/{caseId}` | [دریافت](/api-cases#case-get) و [ویرایش](/api-cases#case-update) پرونده |
-| `GET` / `PUT` | `/api/v1/contacts/persons/{personId}` | [دریافت](/api-contacts#person-get) و [ویرایش](/api-contacts#person-update) شخص |
-| `GET` / `PUT` | `/api/v1/contacts/companies/{companyId}` | [دریافت](/api-contacts#company-get) و [ویرایش](/api-contacts#company-update) شرکت |
-| `POST` | `/api/v1/activities/search` | [جستجوی فعالیت](/api-activities#activity-search) |
-| `GET` / `PUT` | `/api/v1/activities/{activityId}` | [دریافت](/api-activities#activity-get) و [ویرایش](/api-activities#activity-update) فعالیت |
-| `POST` | `/api/v1/activities` | [ساخت فعالیت](/api-activities#activity-create) |
-| `POST` / `PUT` | `/api/v1/notes` و `/api/v1/notes/{noteId}` | [ساخت](/api-activities#note-create) و [ویرایش](/api-activities#note-update) یادداشت |
+| `POST` | `https://app.didar.me/api/MarketplaceInstall/CompleteInstallation` | [تکمیل نصب](/api-complete-installation) |
+| `POST` | `https://marketplace.didar.me/api/v1/runtime/token` | [دریافت Runtime Token](/api-runtime-token) |
+| `GET` | `/api/v1/proxy/biz-domain/info` | [اطلاعات BizDomain](/api-biz-domain-info) |
+| `GET` | `/api/v1/proxy/activity-types` | [انواع فعالیت](/api-activity-types) |
+| `GET` | `/api/v1/proxy/lost-reasons` | [دلایل شکست معامله](/api-lost-reasons) |
+| `GET` | `/api/v1/proxy/pipelines/deals` | [کاریزهای معامله](/api-pipelines-deals) |
+| `GET` | `/api/v1/proxy/pipelines/cases` | [کاریزهای پرونده](/api-pipelines-cases) |
+| `GET` | `/api/v1/proxy/pipeline-stages/deals` | [مراحل کاریز معامله](/api-pipeline-stages-deals) |
+| `GET` | `/api/v1/proxy/pipeline-stages/cases` | [مراحل کاریز پرونده](/api-pipeline-stages-cases) |
+| `GET` | `/api/v1/proxy/labels/deals` | [برچسب‌های معامله](/api-labels-deals) |
+| `GET` | `/api/v1/proxy/labels/cases` | [برچسب‌های پرونده](/api-labels-cases) |
+| `GET` | `/api/v1/proxy/users` | [کاربران](/api-users) |
+| `GET` / `PUT` | `/api/v1/deals/{dealId}` | [دریافت](/api-deal-get) و [ویرایش](/api-deal-update) معامله |
+| `GET` / `PUT` | `/api/v1/cases/{caseId}` | [دریافت](/api-case-get) و [ویرایش](/api-case-update) پرونده |
+| `GET` / `PUT` | `/api/v1/contacts/persons/{personId}` | [دریافت](/api-person-get) و [ویرایش](/api-person-update) شخص |
+| `GET` / `PUT` | `/api/v1/contacts/companies/{companyId}` | [دریافت](/api-company-get) و [ویرایش](/api-company-update) شرکت |
+| `POST` | `/api/v1/activities/search` | [جستجوی فعالیت](/api-activity-search) |
+| `GET` / `PUT` | `/api/v1/activities/{activityId}` | [دریافت](/api-activity-get) و [ویرایش](/api-activity-update) فعالیت |
+| `POST` | `/api/v1/activities` | [ساخت فعالیت](/api-activity-create) |
+| `POST` / `PUT` | `/api/v1/notes` و `/api/v1/notes/{noteId}` | [ساخت](/api-note-create) و [ویرایش](/api-note-update) یادداشت |
 
 مسیرهای بدون دامنه روی `https://marketplace.didar.me` هستند.
 

@@ -30,7 +30,7 @@ description: اکستنشن‌های Custom UI دیدار (Custom modal، Custom
 صفحه‌ی پلاگین تو باید روی اینترنت با **HTTPS** در دسترس باشد؛ Developer Hub برای Iframe URL فقط آدرس HTTPS می‌پذیرد. frontend و backend آن را با هر تکنولوژی‌ای که بخواهی می‌سازی.
 
 1. کاربر اکستنشن را باز می‌کند (یا صفحه‌ی جزئیاتی را که پنل در آن است).
-2. دیدار Iframe URL تو را با `?launchCode=…` و [پارامترهای `didar_*`](/api-app-endpoints#url-params) (مثل `didar_locale` برای زبان کاربر) داخل iframe باز می‌کند. iframe با sandbox محدود اجرا می‌شود.
+2. دیدار Iframe URL تو را با `?launchCode=…` و [پارامترهای `didar_*`](/api-app-launch#url-params) (مثل `didar_locale` برای زبان کاربر) داخل iframe باز می‌کند. iframe با sandbox محدود اجرا می‌شود.
 3. backend تو `launchCode` را به [Runtime Token](/runtime-token) تبدیل می‌کند.
 4. صفحه‌ی تو با داده‌ی همان رکوردها (`context.entityIds`) نمایش داده می‌شود.
 

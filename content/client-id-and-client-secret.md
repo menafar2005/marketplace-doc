@@ -18,8 +18,8 @@ credentials پلاگین فقط در دو درخواست به کار می‌رو
 
 | درخواست | کی | نام فیلدها در بدنه | مرجع |
 | --- | --- | --- | --- |
-| تکمیل نصب | یک‌بار برای هر کسب‌وکار | `ClientId`، `ClientSecret` (PascalCase) | [CompleteInstallation](/api-auth#complete-installation) |
-| دریافت Runtime Token | در هر اجرای اکستنشن | `clientId`، `clientSecret` (camelCase) | [runtime/token](/api-auth#runtime-token) |
+| تکمیل نصب | یک‌بار برای هر کسب‌وکار | `ClientId`، `ClientSecret` (PascalCase) | [CompleteInstallation](/api-complete-installation) |
+| دریافت Runtime Token | در هر اجرای اکستنشن | `clientId`، `clientSecret` (camelCase) | [runtime/token](/api-runtime-token) |
 
 به casing متفاوت دقت کن؛ نام اشتباه یعنی خطای `INVALID_CLIENT_CREDENTIALS`. هر دو درخواست فقط از backend فرستاده می‌شوند. درخواست‌های داده با credentials پلاگین فرستاده نمی‌شوند؛ آن‌ها Runtime Token لازم دارند.
 
