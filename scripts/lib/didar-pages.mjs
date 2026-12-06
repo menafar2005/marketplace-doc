@@ -9,6 +9,8 @@ import { toHast } from "mdast-util-to-hast";
 import { toHtml } from "hast-util-to-html";
 import GithubSlugger from "github-slugger";
 import { codeTabs } from "../../src/codeblock.js";
+import { endpointLayout, requestCode } from "./reference-layout.mjs";
+import { parseHttp, requestSamples, samplesFor } from "./samples.mjs";
 
 const sourceOrigin = "https://developers.didar.me";
 // Published draft pages still refer to the old Mintlify names for these operations.
@@ -29,6 +31,23 @@ const text = (value) => ({ type: "text", value });
 const nodeText = (node) => node.value ?? node.alt ?? node.children?.map(nodeText).join("") ?? "";
 const isJsx = (node) => node.type === "mdxJsxFlowElement" || node.type === "mdxJsxTextElement";
 const isExample = (node) => isJsx(node) && (node.name === "RequestExample" || node.name === "ResponseExample");
+const columnNames = (node) => node.children[0].children.map((cell) => nodeText(cell).toLowerCase()).join(":");
+const blockTypes = new Set(["root", "list", "listItem", "blockquote", "table", "tableRow", "mdxJsxFlowElement"]);
+
+function searchContent(node) {
+  if (node.type === "code") return node.lang === "http" ? node.value : "";
+  if (node.type.endsWith("Expression")) return "";
+  if (node.children) return node.children.map(searchContent).join(blockTypes.has(node.type) ? " " : "");
+  return nodeText(node);
+}
+
+function field(name, type, status, description) {
+  const info = [html("code", { className: ["param-name"], dir: "ltr" }, [text(name)])];
+  if (type) info.push(html("span", { className: ["param-type"], dir: "ltr" }, [text(type)]));
+  if (status) info.push(html("span", { className: [status === "الزامی" ? "req" : "param-status"] }, [text(status)]));
+  return html("div", { className: ["param"] }, [html("div", { className: ["param-head"] }, info),
+    html("div", { className: ["param-body"] }, description)]);
+}
 
 function codeSample(node) {
   const lang = node.lang || "text";
@@ -36,9 +55,9 @@ function codeSample(node) {
   return { label, lang: { shellscript: "bash", postman_json: "json" }[lang] || lang, code: node.value };
 }
 
-function renderDocument(body, slug, resolveLink, reference) {
+function renderDocument(body, slug, resolveLink, kind) {
   const ast = parser.parse(body);
-  const searchText = ast.children.map(nodeText).join(" ").replace(/\s+/g, " ");
+  const searchText = searchContent(ast).replace(/\s+/g, " ").trim();
   const toc = [];
   const headings = new GithubSlugger();
   let tabs = 0;
@@ -62,13 +81,8 @@ function renderDocument(body, slug, resolveLink, reference) {
     }
     const children = state.all(node);
     switch (node.name) {
-      case "ParamField": {
-        const info = [html("code", { className: ["param-name"], dir: "ltr" }, [text(props.path)])];
-        if (props.type) info.push(html("span", { className: ["param-type"], dir: "ltr" }, [text(props.type)]));
-        if (Object.hasOwn(props, "required")) info.push(html("span", { className: ["req"] }, [text("الزامی")]));
-        return html("div", { className: ["param"] }, [html("div", { className: ["param-head"] }, info),
-          html("div", { className: ["param-body"] }, children)]);
-      }
+      case "ParamField":
+        return field(props.path, props.type, Object.hasOwn(props, "required") ? "الزامی" : "", children);
       case "Expandable":
       case "Accordion":
         return disclosure(props.title, children);
@@ -104,7 +118,12 @@ function renderDocument(body, slug, resolveLink, reference) {
     mdxFlowExpression: expression,
     mdxTextExpression: expression,
     mdxjsEsm() { throw new Error("Mintlify JavaScript modules are not rendered"); },
-    code: (_state, node) => codeGroup([node], true),
+    referenceFields: (state, node) => html("div", { className: ["params"] }, node.children.slice(1).map((row) => {
+      const [name, type, status, description] = row.children;
+      return field(nodeText(name), nodeText(type), nodeText(status), [html("p", {}, state.all(description))]);
+    })),
+    code: (_state, node) => /^\s*curl\s/.test(node.value) && ["bash", "shellscript", "sh"].includes(node.lang)
+      ? { type: "raw", value: requestCode(samplesFor({ request: node.value })) } : codeGroup([node], true),
     heading(state, node) {
       const label = nodeText(node);
       const id = headings.slug(label);
@@ -112,8 +131,43 @@ function renderDocument(body, slug, resolveLink, reference) {
       return html(`h${Math.min(6, Math.max(2, node.depth))}`, { id }, state.all(node));
     },
   };
-  const examples = reference ? ast.children.filter(isExample) : [];
-  if (examples.length) ast.children = ast.children.filter((node) => !isExample(node));
+  const reference = { id: slug.split("/").at(-1) };
+  if (kind === "api") {
+    const route = ast.children.find((node) => node.type === "code" && node.lang === "http" && parseHttp(node.value));
+    if (!route) throw new Error("Missing HTTP request line");
+    Object.assign(reference, parseHttp(route.value));
+    const examples = ast.children.filter(isExample);
+    const requests = examples.filter((node) => node.name === "RequestExample").flatMap((node) => node.children);
+    const curl = requests.find((node) => /^\s*curl\s/.test(node.value));
+    const payloads = requests.filter((node) => node.lang === "json").map(codeSample);
+    if (curl) reference.requests = [{ items: samplesFor({ request: curl.value }), payloads }];
+    else {
+      const formTable = ast.children.find((node) => node.type === "table" && columnNames(node) === "key:type:value");
+      const documentedHeaders = ast.children.filter((node) => node.type === "code" && node.lang === "text")
+        .map((node) => /^content-type:\s*(\S[^\n]*)/i.exec(node.value)?.[1]).filter(Boolean);
+      const headers = documentedHeaders.filter((type) => type !== "multipart/form-data").map((type) => ["Content-Type", type]);
+      const form = formTable?.children.slice(1).map((row) => {
+        const [name, type, value] = row.children.map(nodeText);
+        return { name, value, file: type.toLowerCase() === "file" };
+      });
+      reference.requests = [{ items: requestSamples({ ...reference, headers, form, body: payloads[0]?.code }), payloads }];
+    }
+    reference.responses = examples.filter((node) => node.name === "ResponseExample").flatMap((node) => node.children.map(codeSample));
+    ast.children = ast.children.filter((node) => node !== route && !isExample(node)).map((node) =>
+      node.type === "table" && columnNames(node) === "پارامتر:نوع:وضعیت:توضیح" ? { ...node, type: "referenceFields" } : node);
+  } else if (kind === "webhook") {
+    const payload = ast.children.find((node) => isJsx(node) && node.name === "CodeGroup" && node.children.every(({ lang }) => lang === "json"));
+    if (payload) {
+      reference.payloads = payload.children.map(codeSample);
+      const previous = ast.children[ast.children.indexOf(payload) - 1];
+      if (previous?.type === "heading" && nodeText(previous).includes("نمونه")) {
+        reference.payloadAnchor = new GithubSlugger().slug(nodeText(previous));
+        reference.payloadTitle = nodeText(previous);
+        ast.children = ast.children.filter((node) => node !== previous);
+      }
+      ast.children = ast.children.filter((node) => node !== payload);
+    }
+  }
   const tree = toHast(ast, { handlers });
   function localize(node) {
     if (node.properties?.href) node.properties.href = resolveLink(node.properties.href);
@@ -126,19 +180,8 @@ function renderDocument(body, slug, resolveLink, reference) {
     return node;
   }
   const details = toHtml(localize(tree), { allowDangerousHtml: true });
-  if (!examples.length) return { html: details, toc, searchText };
-
-  const side = examples.map((node) => {
-    const request = node.name === "RequestExample";
-    const title = request ? "نمونه درخواست" : "نمونه پاسخ";
-    return html("div", { className: ["ep-example", request ? "ep-request" : "ep-response"] }, [
-      html("h2", {}, [text(title)]), codeGroup(node.children, true),
-    ]);
-  });
-  const aside = html("aside", { className: ["endpoint-code"], ariaLabel: "نمونه‌های درخواست و پاسخ", id: "examples" }, side);
-  return { toc, searchText, html: `<article class="endpoint" data-didar="${slug}"><div class="endpoint-main">` +
-    `<nav class="ep-example-links"><a href="#examples">نمونه‌های درخواست و پاسخ</a></nav>${details}</div>` +
-    toHtml(aside, { allowDangerousHtml: true }) + "</article>" };
+  const wide = kind === "api" || !!reference.payloads?.length;
+  return { toc, searchText, wide, method: reference.method, html: kind ? endpointLayout({ ...reference, details }) : details };
 }
 
 export function buildDidarPages(root) {
@@ -189,10 +232,11 @@ export function buildDidarPages(root) {
       return url.href;
     }
     try {
-      const reference = section === "didar-reference" && /^[A-Z]+$/.test(meta.tag || "");
-      const rendered = renderDocument(body, slug, resolveLink, reference);
-      return { slug, section, type: reference ? "didar-api" : "didar", title, sidebarTitle: meta.sidebarTitle || title,
-        description: meta.description || "", method: reference ? meta.tag : undefined, raw, ...rendered };
+      const kind = section === "didar-reference" && /^[A-Z]+$/.test(meta.tag || "") ? "api"
+        : section === "webhook" && path !== "start-webhook" ? "webhook" : slug === "n8n/nodes" ? "nodes" : "";
+      const rendered = renderDocument(body, slug, resolveLink, kind);
+      return { slug, section, type: kind ? "didar-api" : "didar", title, sidebarTitle: meta.sidebarTitle || title,
+        description: meta.description || "", raw, ...rendered };
     } catch (error) {
       throw new Error(`${file}: ${error.message}`, { cause: error });
     }

@@ -2,6 +2,8 @@
 import { Marked } from "marked";
 
 import { escapeHtml, codeTabs, normalizeLang } from "../../src/codeblock.js";
+import { parseHttp, requestSamples, samplesFor } from "./samples.mjs";
+import { requestCode } from "./reference-layout.mjs";
 
 export { escapeHtml, codeTabs };
 
@@ -22,6 +24,9 @@ const parseInfo = (info = "") => {
 
 export function codeFigure(code, info = "") {
   const { lang, title } = parseInfo(info);
+  if (["bash", "shell", "sh", "curl"].includes(lang) && /^\s*curl\s/.test(code)) return requestCode(samplesFor({ request: code }));
+  const request = lang === "http" && parseHttp(code, title);
+  if (request && (request.method === "GET" || request.body !== undefined)) return requestCode(requestSamples(request));
   return codeTabs([{ label: title, lang, code }]);
 }
 

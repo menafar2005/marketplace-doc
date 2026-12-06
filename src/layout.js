@@ -3,6 +3,7 @@
 import { apiGroups, pages, meta } from "./generated/content.js";
 import { didarNav, didarPages } from "./generated/didar.js";
 import { codeTabs } from "./codeblock.js";
+import { methodBadge } from "./method.js";
 
 export const esc = (s) =>
   String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
@@ -90,10 +91,21 @@ function header(section) {
     `<header class="topbar"><div class="topbar-start"><a class="brand" href="/">${LOGO}<span class="wordmark">Didar Developers Docs</span></a></div>` +
     `<nav class="tabs-nav" aria-label="بخش‌های اصلی">${tabs}</nav>` +
     `<div class="topbar-end">` +
+    `<button class="icon-btn" id="search-open" type="button" aria-label="جستجو در مستندات" aria-haspopup="dialog" aria-controls="docs-search" title="جستجو (Ctrl K)">${I.search}</button>` +
     `<button class="icon-btn" id="theme" type="button" aria-label="تغییر تم">${I.theme}</button>` +
     `<a class="solid-btn" href="/build-with-mcp">اتصال MCP</a>` +
     `</div></header>`
   );
+}
+
+function searchDialog() {
+  return `<dialog class="search-dialog" id="docs-search" aria-labelledby="search-title">` +
+    `<div class="search-dialog-head"><h2 id="search-title">جستجو در مستندات</h2>` +
+    `<button class="icon-btn" type="button" id="search-close" aria-label="بستن جستجو">${svg('<path d="m6 6 12 12M18 6 6 18"/>')}</button></div>` +
+    `<div class="search-field" role="search"><label for="q">${I.search}<span class="sr">عبارت جستجو</span></label>` +
+    `<input id="q" type="search" placeholder="نام صفحه، اندپوینت یا عبارت" autocomplete="off" autofocus aria-controls="results">` +
+    `<kbd dir="ltr">Esc</kbd></div><p id="search-status" class="search-status" role="status" hidden></p>` +
+    `<div id="results" class="search-results"></div></dialog>`;
 }
 
 function footer() {
@@ -111,7 +123,7 @@ function sidebar(currentSlug, section) {
     const links = group.items.map((slug) => {
       const p = bySlug.get(slug);
       if (!p) return "";
-      const method = p.method ? `<span class="nav-method" dir="ltr">${esc(p.method)}</span>` : "";
+      const method = p.method ? methodBadge(p.method, true) : "";
       return `<li><a href="/${slug}"${slug === currentSlug ? ' aria-current="page"' : ""}><span>${esc(p.sidebarTitle || p.title)}</span>${method}</a></li>`;
     }).join("");
     const list = `<ul class="nav-list">${links}</ul>`;
@@ -120,9 +132,6 @@ function sidebar(currentSlug, section) {
   }).join("");
   return (
     `<nav class="sidebar" aria-label="فهرست داک"><details class="sidebar-menu" open><summary>فهرست داک</summary>` +
-    `<div class="search" role="search"><label>${I.search}<span class="sr">جستجو</span>` +
-    `<input id="q" type="search" placeholder="جستجو" autocomplete="off" aria-controls="results"><kbd dir="ltr">Ctrl K</kbd></label>` +
-    `<div id="results" class="search-results" hidden></div></div>` +
     subnav +
     (section.startsWith("marketplace-") ? `<a class="mcp-link" href="/build-with-mcp"${currentSlug === "build-with-mcp" ? ' aria-current="page"' : ""}>${I.plug}<span>اتصال به MCP دیدار</span></a>` : "") + groups +
     `</details></nav>`
@@ -168,7 +177,7 @@ function tocHtml(page) {
 function shell({ title, description, origin, path, section, slug, main, wide, toc }) {
   return (
     `<!doctype html><html lang="fa" dir="rtl"><head>${head({ title, description, origin, path })}</head>` +
-    `<body>${header(section)}<div class="layout${wide ? " no-toc" : ""}">${sidebar(slug, section)}` +
+    `<body>${header(section)}${searchDialog()}<div class="layout${wide ? " no-toc" : ""}">${sidebar(slug, section)}` +
     `<main id="main" class="main"><div class="doc${wide ? " wide" : ""}">${main}</div>${footer()}</main>${wide ? "" : toc}</div>` +
     `<script src="/assets/site.js?v=${meta.shortCommit}" defer></script></body></html>`
   );
@@ -193,7 +202,7 @@ export function renderPage(page, origin) {
     `<div class="prose${page.raw !== undefined ? " mint-doc" : ""}">${body}</div>${pager(page.slug, section)}`;
   return shell({
     title: `${page.title} — Didar Developers`, description: page.description, origin, path: "/" + page.slug,
-    section, slug: page.slug, main, wide: isApi, toc: tocHtml(page),
+    section, slug: page.slug, main, wide: page.wide ?? isApi, toc: tocHtml(page),
   });
 }
 

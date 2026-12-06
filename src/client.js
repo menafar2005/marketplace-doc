@@ -10,16 +10,17 @@ export const clientJs = `
   };
 
   // ---- بلوک‌های کد: انتخاب تب برای همه‌ی بلوک‌هایی که همان زبان را دارند ----
-  function select(label, root) {
-    $all(".cb", root).forEach(function (cb) {
-      var panels = $all(".cb-panel", cb);
-      var has = panels.some(function (p) { return p.getAttribute("data-label") === label; });
-      if (!has) return;
-      var dropdown = $(".cb-select", cb);
-      if (dropdown) dropdown.value = label;
-      $all(".cb-tab", cb).forEach(function (t) { t.setAttribute("aria-selected", String(t.getAttribute("data-label") === label)); });
-      panels.forEach(function (p) { p.hidden = p.getAttribute("data-label") !== label; });
-    });
+  var requestSelector = '.cb[data-group="http-request"]';
+  function selectBlock(cb, label) {
+    var panels = $all(".cb-panel", cb);
+    if (!panels.some(function (p) { return p.dataset.label === label; })) return;
+    var dropdown = $(".cb-select", cb);
+    if (dropdown) dropdown.value = label;
+    $all(".cb-tab", cb).forEach(function (t) { t.setAttribute("aria-selected", String(t.dataset.label === label)); });
+    panels.forEach(function (p) { p.hidden = p.dataset.label !== label; });
+  }
+  function select(label) {
+    $all(".cb").forEach(function (cb) { if ($(".cb-tab", cb)) selectBlock(cb, label); });
     $all(".hint").forEach(function (h) { h.classList.toggle("on", h.getAttribute("data-for") === label); });
   }
   var saved = store.get("codeTab");
@@ -29,12 +30,16 @@ export const clientJs = `
 
   $all(".cb-select").forEach(function (dropdown) {
     dropdown.addEventListener("change", function () {
-      if (dropdown.closest('[data-group="api-language"]')) {
-        select(dropdown.value);
-        store.set("codeTab", dropdown.value);
-      } else {
-        select(dropdown.value, dropdown.closest(".ep-example"));
-      }
+      var block = dropdown.closest(".cb");
+      if (block.matches(requestSelector)) $all(requestSelector).forEach(function (cb) { selectBlock(cb, dropdown.value); });
+      else selectBlock(block, dropdown.value);
+    });
+  });
+  $all(".request-variants").forEach(function (picker) {
+    picker.addEventListener("change", function () {
+      $all("[data-request-variant]", picker.closest(".ep-request")).forEach(function (variant) {
+        variant.hidden = variant.dataset.requestVariant !== picker.value;
+      });
     });
   });
 
@@ -123,36 +128,55 @@ export const clientJs = `
   window.addEventListener("hashchange", followEndpointHash);
 
   // ---- جستجو ----
-  var q = $("#q"), box = $("#results"), timer, seq = 0;
+  var dialog = $("#docs-search"), searchButton = $("#search-open"), q = $("#q"), box = $("#results"), status = $("#search-status"), timer, controller;
+  function setStatus(message) { status.textContent = message; status.hidden = !message; }
+  function openSearch() {
+    if (!dialog.open) dialog.showModal();
+    q.focus(); q.select();
+  }
   function render(items) {
-    box.innerHTML = "";
-    if (!items.length) { var d = doc.createElement("div"); d.className = "empty"; d.textContent = "نتیجه‌ای پیدا نشد."; box.appendChild(d); }
+    box.replaceChildren();
+    setStatus(items.length ? "" : "نتیجه‌ای پیدا نشد.");
     items.forEach(function (it) {
       var a = doc.createElement("a"); a.href = it.url;
       var s = doc.createElement("strong"); s.textContent = it.page + (it.heading && it.heading !== it.page ? " › " + it.heading : "");
       var p = doc.createElement("span"); p.textContent = it.snippet;
       a.appendChild(s); a.appendChild(p); box.appendChild(a);
     });
-    box.hidden = false;
   }
-  if (q) {
+  if (dialog) {
+    searchButton.addEventListener("click", openSearch);
+    $("#search-close").addEventListener("click", function () { dialog.close(); });
+    dialog.addEventListener("click", function (e) { if (e.target === dialog) dialog.close(); });
+    dialog.addEventListener("keydown", function (e) {
+      if (e.key === "Escape") { e.preventDefault(); dialog.close(); }
+    });
+    dialog.addEventListener("close", function () { searchButton.focus(); });
     q.addEventListener("input", function () {
       clearTimeout(timer);
+      if (controller) controller.abort();
+      box.replaceChildren();
+      setStatus("");
       var v = q.value.trim();
-      if (v.length < 2) { box.hidden = true; return; }
+      if (v.length < 2) return;
       timer = setTimeout(function () {
-        var my = ++seq;
-        fetch("/search?q=" + encodeURIComponent(v) + "&limit=8").then(function (r) { return r.json(); }).then(function (j) { if (my === seq) render(j.results || []); }).catch(function () {});
+        var current = controller = new AbortController();
+        setStatus("در حال جستجو…");
+        fetch("/search?q=" + encodeURIComponent(v) + "&limit=8", { signal: current.signal })
+          .then(function (response) { if (!response.ok) throw new Error("Search failed"); return response.json(); })
+          .then(function (data) { if (!current.signal.aborted) render(data.results || []); })
+          .catch(function () { if (!current.signal.aborted) setStatus("جستجو انجام نشد. دوباره تلاش کنید."); });
       }, 180);
     });
-    doc.addEventListener("click", function (e) { if (!e.target.closest(".search")) box.hidden = true; });
+    q.addEventListener("keydown", function (e) {
+      var first = $("a", box);
+      if (first && e.key === "ArrowDown") { e.preventDefault(); first.focus(); }
+    });
     doc.addEventListener("keydown", function (e) {
       if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "k") {
         e.preventDefault();
-        if (det) det.open = true;
-        q.focus(); q.select();
+        openSearch();
       }
-      if (e.key === "Escape") { box.hidden = true; }
     });
   }
 

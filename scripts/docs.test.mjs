@@ -10,6 +10,7 @@ execSync("node scripts/build.mjs", { cwd: root, stdio: "ignore" });
 const { default: worker } = await import("../src/worker.js");
 const { apiGroups, pages, spec } = await import("../src/generated/content.js");
 const { didarNav, didarPages } = await import("../src/generated/didar.js");
+const requestLanguages = ["cURL", "Python", "JavaScript", "TypeScript", "Go", "PHP", "Java"];
 
 const ORIGIN = "https://docs.test";
 const get = (p) => worker.fetch(new Request(ORIGIN + p));
@@ -155,13 +156,58 @@ test("multi-language samples are generated for every endpoint", async () => {
   for (const g of spec.groups) {
     for (const e of g.endpoints) {
       const s = samplesFor(e);
-      assert.deepEqual(s.map((x) => x.label), ["cURL", "Python", "JavaScript", "TypeScript", "Go", "PHP", "Ruby", "Java", "C#"], e.id);
+      assert.deepEqual(s.map((x) => x.label), requestLanguages, e.id);
       const js = s.find((x) => x.label === "JavaScript").code;
       assert.doesNotThrow(() => new Function(`return (async () => {${js}})`), e.id);
       if (e.auth === "client") assert.ok(s.every((x) => !x.code.includes("RUNTIME_ACCESS_TOKEN") && /client_?secret/i.test(x.code)), e.id);
       else assert.ok(s.every((x) => x.code.includes("RUNTIME_ACCESS_TOKEN")), e.id);
     }
   }
+});
+
+test("request languages preserve the source method, URL, headers and body", async () => {
+  const { samplesFor } = await import("./lib/samples.mjs");
+  const body = '{\n  "text": "Didar دیدار",\n  "raw": true\n}';
+  const url = "https://example.test/items?mode=demo";
+  const request = `curl --location --request PATCH '${url}' --header 'Content-Type: application/json' --data-raw '${body}'`;
+  const samples = samplesFor({ request });
+  const code = samples.find(({ label }) => label === "JavaScript").code;
+  let actual;
+  await new Function("fetch", "console", `return (async () => { ${code} })()`)(async (url, data) => {
+    actual = { url, ...data };
+    return { text: async () => "" };
+  }, { log() {} });
+  assert.deepEqual(actual, { url, method: "PATCH", headers: { "Content-Type": "application/json" }, body });
+  assert.equal(samples[0].code, request);
+});
+
+test("the shared reference renders the request address and identical language menus", async () => {
+  const refs = [...pages.filter((page) => page.type === "api"), ...didarPages.filter((page) => page.type === "didar-api" && page.method)];
+  for (const { slug, html } of refs) {
+    assert.ok(html.includes('class="ep-url"') && html.includes('id="ep-request"'), slug);
+    const pickers = [...html.matchAll(/data-group="http-request">[\s\S]*?<select[^>]*>(.*?)<\/select>/g)];
+    assert.ok(pickers.length, slug);
+    for (const [, picker] of pickers) {
+      assert.deepEqual([...picker.matchAll(/<option value="([^"]+)"/g)].map(([, label]) => label), requestLanguages, slug);
+    }
+  }
+  const product = (await (await get("/api/Create-product")).text());
+  assert.match(product, /<b>\{baseURL\}<\/b>\/api\/product\/save\?apikey=<b>\{API_KEY\}<\/b>/);
+  assert.match(product, /class="nav-method m-post"/);
+  assert.match(await (await get("/api-deal-get")).text(), /marketplace\.didar\.me\/api\/v1\/deals\/<b>\{dealId\}<\/b>/);
+  const upload = await (await get("/api/Attach-Files-To-Activity")).text();
+  assert.match(upload, /--form[^\n]*uploads=@sample\.md/);
+  assert.match(upload, /CURLFile/);
+  assert.match(await (await get("/api-requests")).text(), /data-group="http-request"/);
+});
+
+test("search lives in a header-triggered modal rather than in sidebar navigation", async () => {
+  const body = await (await get("/api/Create-product")).text();
+  const header = /<header class="topbar">[\s\S]*?<\/header>/.exec(body)[0];
+  const sidebar = /<nav class="sidebar"[\s\S]*?<\/nav>/.exec(body)[0];
+  assert.match(header, /id="search-open"[^>]+aria-controls="docs-search"/);
+  assert.match(body, /<dialog[^>]+id="docs-search"[\s\S]*id="results"/);
+  assert.doesNotMatch(sidebar, /type="search"|id="search-open"/);
 });
 
 test("curl samples are formatted like the Didar docs (multi-line, --data-raw)", () => {
@@ -265,8 +311,8 @@ test("API catalogs link to standalone endpoint pages and preserve legacy anchors
   }
   assert.equal(covered.size, spec.groups.flatMap((g) => g.endpoints).length + 4);
   const extension = pages.find((p) => p.slug === "api-app-json-extension");
-  assert.match(extension.html, /<option value="extension\.load"/);
-  assert.match(extension.html, /<option value="extension\.submit"/);
+  assert.match(extension.html, /<option value="0">extension\.load/);
+  assert.match(extension.html, /<option value="1">extension\.submit/);
   assert.match(extension.html, /id="json-extension-body--context"/);
   assert.doesNotMatch(extension.md, /sample=|<!--api-fields:/);
 });

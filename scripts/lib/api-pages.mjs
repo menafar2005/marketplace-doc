@@ -1,12 +1,12 @@
 // تولید صفحه‌های مرجع API (Markdown و HTML) از spec/endpoints.mjs
 import { Marked } from "marked";
-import { escapeHtml, codeTabs } from "./markdown.mjs";
-import { samplesFor } from "./samples.mjs";
+import { escapeHtml } from "./markdown.mjs";
+import { samplesFor, parseHttp, requestSamples } from "./samples.mjs";
+import { endpointLayout } from "./reference-layout.mjs";
+import { methodBadge } from "../../src/method.js";
 import { groups, baseUrl } from "../../spec/endpoints.mjs";
 
-const METHOD_CLASS = { GET: "m-get", POST: "m-post", PUT: "m-put", PATCH: "m-put", DELETE: "m-delete" };
 export const endpointSlug = (ep) => `api-${ep.id}`;
-export const methodBadge = (method) => `<span class="m ${METHOD_CLASS[method] || "m-get"}" dir="ltr">${escapeHtml(method)}</span>`;
 
 export const scopeText = (scope) =>
   [scope.read && `خواندن: ${scope.read}`, scope.write && `نوشتن: ${scope.write}`].filter(Boolean).join(" · ");
@@ -113,26 +113,6 @@ function responseFieldsHtml(ep) {
     `</div>`;
 }
 
-const COPY_ICON =
-  '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2.5"/><path d="M5 15V6.5A2.5 2.5 0 0 1 7.5 4H15"/></svg>';
-const CHECK_ICON =
-  '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
-
-function endpointLayout({ id, method, url, path = url, details, requests, responses, requestGroup = "" }) {
-  const examples = (title, items, className, group) => items.length
-    ? `<div class="ep-example ${className}" id="${className}"><h2>${title}</h2>${codeTabs(items, { compact: true, group })}</div>` : "";
-  return `<article class="endpoint" id="${id}"><div class="endpoint-main">` +
-    `<div class="ep-url" dir="ltr">${methodBadge(method)}` +
-    `<code class="ep-path" title="${escapeHtml(url)}">${escapeHtml(path).replace(/(\{[^}]+\})/g, '<b>$1</b>')}</code>` +
-    `<button class="ep-copy" type="button" data-copy="${escapeHtml(url)}" aria-label="کپی آدرس endpoint"><span class="i-copy">${COPY_ICON}</span><span class="i-done">${CHECK_ICON}</span></button></div>` +
-    `<nav class="ep-example-links" aria-label="رفتن به نمونه‌ها">` +
-    (requests.length ? `<a href="#ep-request">نمونه درخواست</a>` : "") +
-    (responses.length ? `<a href="#ep-response">نمونه پاسخ</a>` : "") +
-    `</nav>${details}</div><aside class="endpoint-code" aria-label="نمونه‌های درخواست و پاسخ">` +
-    examples("نمونه درخواست", requests, "ep-request", requestGroup) + examples("نمونه پاسخ", responses, "ep-response") +
-    `</aside></article>`;
-}
-
 export function endpointHtml(ep) {
   const doc = ep.didarDoc;
   const intro = doc
@@ -155,8 +135,8 @@ export function endpointHtml(ep) {
     related +
     `<h2>خطاهای ممکن</h2>` + errorsHtml(ep);
   return endpointLayout({
-    id: ep.id, method: ep.method, url: urlOf(ep), path: ep.path, details,
-    requests: samplesFor(ep), responses: [{ label: "200 OK", lang: "json", code: ep.response }], requestGroup: "api-language",
+    id: ep.id, method: ep.method, url: urlOf(ep), details,
+    requests: [{ items: samplesFor(ep) }], responses: [{ label: "200 OK", lang: "json", code: ep.response }],
   });
 }
 
@@ -203,13 +183,20 @@ export function endpointMarkdown(ep) {
 export function appEndpointPage(meta, md, marked) {
   const requests = [];
   const responses = [];
-  const tokens = marked.lexer(md);
+  // Keep the following paragraph out of the field table if the source omits an empty line.
+  const tokens = marked.lexer(md.replace(/^(\|[^\n]+\|\n)(?=[^|\s])/gm, "$1\n"));
   const detailTokens = [];
   for (const [i, token] of tokens.entries()) {
     const sample = token.type === "code" && /^(\w+) title="([^"]+)" sample=(request|response)$/.exec(token.lang || "");
     if (sample) {
       const [, lang, label, kind] = sample;
-      (kind === "request" ? requests : responses).push({ label, lang, code: token.text });
+      if (kind === "response") responses.push({ label, lang, code: token.text });
+      else {
+        const request = lang === "http" ? parseHttp(token.text) : {
+          method: meta.method, url: meta.path, headers: [["Content-Type", "application/json"]], body: token.text,
+        };
+        requests.push({ label, items: requestSamples(request) });
+      }
       continue;
     }
     const marker = token.type === "html" && /^<!--api-fields:(query|body|response)-->\s*$/.exec(token.raw);
