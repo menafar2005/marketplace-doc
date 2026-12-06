@@ -1,5 +1,7 @@
-import { meta, spec } from "./generated/content.js";
-import { renderPage, renderMarketplace, renderNotFound, FAVICON, bySlug } from "./layout.js";
+import { jsonExtension, meta, redirects } from "./generated/content.js";
+import { didarHome } from "./generated/didar.js";
+import { renderPage, renderMarketplace, renderNotFound, FAVICON } from "./layout.js";
+import { bySlug, documentMarkdown } from "./docs-catalog.js";
 import { css } from "./styles.js";
 import { clientJs } from "./client.js";
 import { handleMcpRequest, llmsTxt, llmsFull } from "./mcp.js";
@@ -15,12 +17,20 @@ const baseHeaders = (extra = {}) => ({
 
 // slugهای قدیمی ← صفحه‌ی جدید (لینک‌های بیرونی نشکنند)
 const MOVED = {
+  ...redirects,
   introduction: "getting-started", concepts: "about-the-marketplace", "how-it-works": "about-the-marketplace#how-it-works",
   anatomy: "plugin-anatomy", glossary: "about-the-marketplace#glossary",
   "create-app": "registering-an-app", "creating-an-app": "tutorial-first-app", authentication: "runtime-token", "app-installation-flows": "installation-authorization", "app-registration": "registering-an-app", "go-live": "publishing",
   installation: "installation-authorization", launch: "runtime-token", runtime: "runtime-token",
   "quick-start": "tutorial-first-app", "crm-data": "tutorial-first-app",
   extensions: "app-extensions", "settings-page": "app-settings", "manage-app": "developer-hub", "security-errors": "errors",
+};
+const MOVED_ASSETS = {
+  "/images/anatomy/plugin-anatomy.png": "/images/flows/marketplace-lifecycle.svg",
+  "/images/flows/lifecycle.png": "/images/flows/marketplace-lifecycle.svg",
+  "/images/flows/installation-flow.png": "/installation-authorization#step-3",
+  "/images/flows/runtime-flow.png": "/runtime-token#step-1",
+  "/images/flows/request-checks.png": "/runtime-token#step-2",
 };
 
 const page = (body, type, cache = "public, max-age=60, must-revalidate") =>
@@ -38,7 +48,12 @@ export default {
       return new Response("Method Not Allowed", { status: 405, headers: baseHeaders({ allow: "GET, HEAD" }) });
     }
 
-    if (path === "/" || path === "/api") return page(renderPage(bySlug.get("api/quick-start"), origin), HTML);
+    if (path === "/") return page(renderPage(didarHome, origin), HTML);
+    if (path === "/index.md") return page(didarHome.raw, "text/markdown; charset=utf-8");
+    if (path === "/api") return page(renderPage(bySlug.get("api/getting-started"), origin), HTML);
+    if (/^\/api\/quick-start(?:\.mdx?)?$/.test(path)) {
+      return new Response(null, { status: 301, headers: baseHeaders({ location: path.includes(".") ? "/index.md" : "/" }) });
+    }
     if (path === "/marketplace") return page(renderMarketplace(origin), HTML);
     if (path === "/webhook") return page(renderPage(bySlug.get("webhook/start-webhook"), origin), HTML);
     if (path === "/n8n") return page(renderPage(bySlug.get("n8n/getting-started"), origin), HTML);
@@ -55,12 +70,14 @@ export default {
     if (path === "/version" || path === "/healthz") {
       return page(JSON.stringify({ ok: true, ...meta }), "application/json; charset=utf-8", "no-store");
     }
-    // قرارداد ماشین‌خوان اکستنشن JSON نسخه‌ی ۱ و نمونه‌ی کامل آن
-    if (path === "/schemas/didar-json-extension.schema.json") {
-      return page(JSON.stringify(spec.jsonExtension.schema, null, 2), "application/schema+json; charset=utf-8");
+    const schemaFile = /^\/schemas\/didar-json-extension\.(schema|sample)\.json$/.exec(path);
+    if (schemaFile) {
+      const kind = schemaFile[1];
+      const mediaType = kind === "schema" ? "application/schema+json" : "application/json";
+      return page(JSON.stringify(jsonExtension[kind], null, 2), `${mediaType}; charset=utf-8`);
     }
-    if (path === "/schemas/didar-json-extension.sample.json") {
-      return page(JSON.stringify(spec.jsonExtension.sample, null, 2), "application/json; charset=utf-8");
+    if (Object.hasOwn(MOVED_ASSETS, path)) {
+      return new Response(null, { status: 301, headers: baseHeaders({ location: MOVED_ASSETS[path] }) });
     }
     if (path === "/search") {
       const limit = Math.min(20, Number(url.searchParams.get("limit")) || 8);
@@ -69,7 +86,7 @@ export default {
     }
 
     const old = /^\/([\w-]+)(\.md)?$/.exec(path);
-    if (old && MOVED[old[1]]) {
+    if (old && Object.hasOwn(MOVED, old[1])) {
       const [slug, hash] = MOVED[old[1]].split("#");
       const to = old[2] ? `/${slug}.md` : `/${slug}${hash ? "#" + hash : ""}`;
       return new Response(null, { status: 301, headers: baseHeaders({ location: to }) });
@@ -78,7 +95,7 @@ export default {
     const md = /^\/(.+)\.mdx?$/.exec(path);
     if (md && bySlug.has(md[1])) {
       const p = bySlug.get(md[1]);
-      return page(p.raw ?? `# ${p.title}\n\n${p.lead}\n\nمنبع: ${origin}/${p.slug}\n\n${p.md}`, "text/markdown; charset=utf-8");
+      return page(documentMarkdown(p, origin), "text/markdown; charset=utf-8");
     }
 
     const slug = path.slice(1);

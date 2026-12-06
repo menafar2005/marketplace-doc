@@ -1,201 +1,74 @@
 {
-  "domains": {
-    "app": "https://app.didar.me",
-    "marketplace": "https://marketplace.didar.me"
-  },
-  "developerHub": {
-    "url": "https://app.didar.me/developerhub",
-    "access": "فقط ادمین BizDomain",
-    "appStatuses": [
-      {
-        "name": "Draft",
-        "meaning": "در حال ساخت؛ لینک نصب هنوز برای کسب‌وکارهای دیگر قابل اشتراک نیست"
-      },
-      {
-        "name": "Live",
-        "meaning": "لینک نصب برای هر کسب‌وکاری کار می‌کند؛ برگشت به Draft ممکن نیست"
-      }
-    ],
-    "appType": "فعلاً همیشه Private"
-  },
-  "scopes": [
+  "extensionLocations": [
     {
-      "name": "basicinfo",
-      "grants": "اطلاعات پایه: BizDomain، کاربران، pipelineها، stageها، labelها، انواع فعالیت و دلایل شکست",
-      "access": "read",
-      "pages": [
-        "api-basic"
-      ]
+      "name": "DealsList",
+      "entityType": "deal",
+      "value": 1,
+      "view": "list"
     },
     {
-      "name": "deals",
-      "grants": "خواندن معامله",
-      "access": "read",
-      "pages": [
-        "api-deals"
-      ]
+      "name": "DealDetail",
+      "entityType": "deal",
+      "value": 2,
+      "view": "details"
     },
     {
-      "name": "deals.fullaccess",
-      "grants": "خواندن و نوشتن معامله",
-      "access": "write",
-      "pages": [
-        "api-deals"
-      ]
+      "name": "PersonList",
+      "entityType": "person",
+      "value": 3,
+      "view": "list"
     },
     {
-      "name": "cases",
-      "grants": "خواندن پرونده",
-      "access": "read",
-      "pages": [
-        "api-cases"
-      ]
+      "name": "PersonDetail",
+      "entityType": "person",
+      "value": 4,
+      "view": "details"
     },
     {
-      "name": "cases.fullaccess",
-      "grants": "خواندن و نوشتن پرونده",
-      "access": "write",
-      "pages": [
-        "api-cases"
-      ]
+      "name": "CompanyList",
+      "entityType": "company",
+      "value": 5,
+      "view": "list"
     },
     {
-      "name": "contacts",
-      "grants": "خواندن شخص و شرکت",
-      "access": "read",
-      "pages": [
-        "api-contacts"
-      ]
+      "name": "CompanyDetail",
+      "entityType": "company",
+      "value": 6,
+      "view": "details"
     },
     {
-      "name": "contacts.fullaccess",
-      "grants": "خواندن و نوشتن شخص و شرکت",
-      "access": "write",
-      "pages": [
-        "api-contacts"
-      ]
+      "name": "CaseList",
+      "entityType": "case",
+      "value": 7,
+      "view": "list"
     },
     {
-      "name": "activities",
-      "grants": "خواندن فعالیت و یادداشت",
-      "access": "read",
-      "pages": [
-        "api-activities"
-      ]
+      "name": "CaseDetail",
+      "entityType": "case",
+      "value": 8,
+      "view": "details"
     },
     {
-      "name": "activities.fullaccess",
-      "grants": "خواندن و نوشتن فعالیت و یادداشت",
-      "access": "write",
-      "pages": [
-        "api-activities"
-      ]
+      "name": "ActivitiesList",
+      "entityType": "activity",
+      "value": 9,
+      "view": "list"
     }
   ],
   "extensionContentTypes": [
     {
       "name": "IFrame",
-      "value": 1,
-      "behavior": "endpoint اپ داخل iframe باز می‌شود."
+      "value": 1
     },
     {
       "name": "Link",
-      "value": 2,
-      "behavior": "endpoint در مسیر لینک/صفحه خارجی باز می‌شود."
+      "value": 2
     },
     {
       "name": "Json",
-      "value": 3,
-      "behavior": "دیدار schema را render می‌کند و نتیجه فرم را به launch endpoint می‌فرستد."
+      "value": 3
     }
   ],
-  "developerHubExtensionTypes": [
-    {
-      "name": "Links",
-      "shownIn": "منوی عملیات",
-      "ui": "صفحه‌ی اپ (لینک)",
-      "fields": [
-        "Action name",
-        "Action description (optional)",
-        "URL",
-        "JWT secret",
-        "Locations (حداقل یک)"
-      ]
-    },
-    {
-      "name": "JSON modal",
-      "shownIn": "منوی عملیات ← modal",
-      "ui": "دیدار از روی JSON schema",
-      "fields": [
-        "Action name",
-        "Action description (optional)",
-        "API endpoint",
-        "JWT secret",
-        "JSON schema",
-        "Locations (حداقل یک)"
-      ]
-    },
-    {
-      "name": "Custom modal",
-      "shownIn": "منوی عملیات ← modal",
-      "ui": "iframe اپ",
-      "fields": [
-        "Modal name",
-        "Modal description (optional)",
-        "Iframe URL (HTTPS)",
-        "JWT secret",
-        "Entry points (اختیاری؛ بدون آن فقط با SDK)"
-      ]
-    },
-    {
-      "name": "JSON panel",
-      "shownIn": "داخل صفحه‌ی جزئیات",
-      "ui": "دیدار از روی JSON data structure",
-      "fields": [
-        "Panel name",
-        "Panel description (optional)",
-        "API endpoint",
-        "JWT secret",
-        "JSON data structure",
-        "Panel locations (حداقل یک)"
-      ]
-    },
-    {
-      "name": "Custom panel",
-      "shownIn": "داخل صفحه‌ی جزئیات",
-      "ui": "iframe اپ",
-      "fields": [
-        "Panel name",
-        "Panel description (optional)",
-        "Iframe URL (HTTPS)",
-        "JWT secret",
-        "Panel locations (حداقل یک)"
-      ]
-    },
-    {
-      "name": "App settings",
-      "shownIn": "تنظیمات اپ نصب‌شده",
-      "ui": "External link (URL) یا Custom UI (Iframe URL با HTTPS و JWT secret)",
-      "fields": [
-        "Type",
-        "URL یا Iframe URL",
-        "JWT secret (برای Custom UI)"
-      ]
-    }
-  ],
-  "extensionCapacity": {
-    "menuPerLocation": "Links + JSON modal + Custom modal: حداکثر ۳ در هر Location منو",
-    "menuPerApp": "Links + JSON modal + Custom modal: حداکثر ۱۸ در کل اپ",
-    "panelLocations": [
-      "Deal details",
-      "Person details",
-      "Organization details"
-    ],
-    "panelPerLocation": "۱ پنل در هر صفحه‌ی جزئیات (JSON panel یا Custom panel، نه هر دو)",
-    "appSettingsPerApp": 1,
-    "nameMaxLength": 30,
-    "descriptionMaxLength": 150
-  },
   "extensionSurfaceTypes": [
     {
       "name": "Modal",
@@ -210,371 +83,75 @@
       "value": 3
     }
   ],
-  "extensionLocations": [
+  "developerHubExtensionTypes": [
     {
+      "name": "Links",
       "value": 1,
-      "name": "لیست معاملات",
-      "entityType": "deal",
-      "developerHubName": "Deals list"
+      "contentType": 2,
+      "surfaceType": 3
     },
     {
+      "name": "JsonModal",
       "value": 2,
-      "name": "جزئیات معامله",
-      "entityType": "deal",
-      "developerHubName": "Deal details"
+      "contentType": 3,
+      "surfaceType": 1
     },
     {
+      "name": "JsonPanel",
       "value": 3,
-      "name": "لیست اشخاص",
-      "entityType": "person",
-      "developerHubName": "People list"
+      "contentType": 3,
+      "surfaceType": 2
     },
     {
+      "name": "CustomModal",
       "value": 4,
-      "name": "جزئیات شخص",
-      "entityType": "person",
-      "developerHubName": "Person details"
+      "contentType": 1,
+      "surfaceType": 1
     },
     {
+      "name": "CustomPanel",
       "value": 5,
-      "name": "لیست شرکت‌ها",
-      "entityType": "company",
-      "developerHubName": "Organizations list"
-    },
-    {
-      "value": 6,
-      "name": "جزئیات شرکت",
-      "entityType": "company",
-      "developerHubName": "Organization details"
+      "contentType": 1,
+      "surfaceType": 2
     }
   ],
   "settingsPageTypes": [
     {
       "name": "ExternalLink",
-      "value": 1,
-      "behavior": "تنظیمات در صفحه یا tab خارجی باز می‌شود."
+      "value": 1
     },
     {
       "name": "CustomUI",
-      "value": 2,
-      "behavior": "UI تنظیمات داخل container دیدار نمایش داده می‌شود."
+      "value": 2
     }
   ],
-  "httpStatuses": [
-    {
-      "status": 400,
-      "meaning": "بدنه یا پارامتر نامعتبر",
-      "action": "ورودی و casing را اصلاح کنید."
-    },
-    {
-      "status": 401,
-      "meaning": "token/credentials نامعتبر",
-      "action": "launch جدید آغاز کنید؛ token را refresh نکنید."
-    },
-    {
-      "status": 403,
-      "meaning": "scope یا entity مجاز نیست",
-      "action": "قابلیت را غیرفعال کنید؛ با retry حل نمی‌شود."
-    },
-    {
-      "status": 404,
-      "meaning": "منبع پیدا نشد",
-      "action": "شناسه و وضعیت نصب را بررسی کنید."
-    },
-    {
-      "status": 409,
-      "meaning": "تعارض یا code مصرف‌شده",
-      "action": "عملیات را idempotent کنید؛ launch تازه بگیرید."
-    },
-    {
-      "status": 410,
-      "meaning": "code منقضی شده",
-      "action": "کاربر باید اکستنشن را دوباره اجرا کند."
-    },
-    {
-      "status": 422,
-      "meaning": "قاعده کسب‌وکار رعایت نشده",
-      "action": "پیام validation مناسب نمایش دهید."
-    },
-    {
-      "status": 502,
-      "meaning": "خطا یا timeout در دیدار",
-      "action": "retry محدود با backoff و correlation id."
-    }
-  ],
-  "errorCodes": [
-    {
-      "code": "INVALID_CLIENT_CREDENTIALS",
-      "meaning": "credentials اپ (ClientId / ClientSecret) اشتباه است."
-    },
-    {
-      "code": "LAUNCH_CODE_INVALID",
-      "meaning": "launch code معتبر یا متعلق به این اپ نیست."
-    },
-    {
-      "code": "LAUNCH_CODE_ALREADY_USED",
-      "meaning": "کد یک‌بارمصرف قبلاً استفاده شده."
-    },
-    {
-      "code": "LAUNCH_CODE_EXPIRED",
-      "meaning": "کد منقضی شده است."
-    },
-    {
-      "code": "RUNTIME_TOKEN_INVALID",
-      "meaning": "context توکن ناقص یا نامعتبر است."
-    },
-    {
-      "code": "PROXY_ACCESS_DENIED",
-      "meaning": "scope لازم به اپ داده نشده است."
-    },
-    {
-      "code": "RUNTIME_ENTITY_TYPE_DENIED",
-      "meaning": "نوع entity با context اجرا سازگار نیست."
-    },
-    {
-      "code": "RUNTIME_ENTITY_ACCESS_DENIED",
-      "meaning": "شناسه در entityIds مجاز وجود ندارد."
-    },
-    {
-      "code": "DIDAR_API_KEY_NOT_CONFIGURED",
-      "meaning": "نصب credential قابل‌استفاده ندارد."
-    },
-    {
-      "code": "DIDAR_PROXY_UNAVAILABLE",
-      "meaning": "ارتباط با دیدار برقرار نشد."
-    },
-    {
-      "code": "DIDAR_PROXY_TIMEOUT",
-      "meaning": "دیدار در زمان مقرر پاسخ نداد."
-    },
-    {
-      "code": "DIDAR_PROXY_FAILED",
-      "meaning": "دیدار درخواست upstream را رد کرد."
-    },
-    {
-      "code": "DIDAR_PROXY_INVALID_RESPONSE",
-      "meaning": "پاسخ دیدار قابل پردازش نبود."
-    }
-  ],
-  "runtimeContextFields": [
-    {
-      "field": "target",
-      "desc": "extension یا settings_page"
-    },
-    {
-      "field": "runtimeId",
-      "desc": "شناسه runtime اکستنشن؛ برای settings شناسه عمومی اپ"
-    },
-    {
-      "field": "location",
-      "desc": "محل اجرای اکستنشن؛ در settings مقدار null"
-    },
-    {
-      "field": "entityType",
-      "desc": "deal، case، person یا company"
-    },
-    {
-      "field": "entityIds",
-      "desc": "لیست entityهای مجاز در این اجرا؛ ممکن است بیش از یک شناسه داشته باشد"
-    },
-    {
-      "field": "payload",
-      "desc": "مقادیر فرم JSON که بر اساس keyهای schema جمع‌آوری شده‌اند"
-    }
-  ],
-  "extensionUrlParams": [
-    {
-      "name": "didar_runtime_id",
-      "desc": "شناسه‌ی نمونه‌ی اکستنشن (RuntimeId)"
-    },
-    {
-      "name": "didar_location",
-      "desc": "محل اجرا؛ همان مقدار Location"
-    },
-    {
-      "name": "didar_locale",
-      "desc": "زبان فعال دیدار: fa، en یا ar"
-    },
-    {
-      "name": "didar_entity_id",
-      "desc": "در صفحه‌ی جزئیات: شناسه‌ی رکورد"
-    },
-    {
-      "name": "didar_entity_ids",
-      "desc": "در اجرای گروهی روی لیست: شناسه‌ی رکوردهای انتخاب‌شده"
-    },
-    {
-      "name": "didar_all_selected",
-      "desc": "در اجرای گروهی: کاربر همه‌ی نتایج را انتخاب کرده است"
-    }
-  ],
-  "jsonExtensionEvents": [
-    {
-      "event": "extension.load",
-      "when": "باز شدن فرم یا نمایش پنل، اگر loadOnOpen برابر true باشد",
-      "response": "{ ok: true, data: { values: { <key>: <value> } } }"
-    },
-    {
-      "event": "extension.submit",
-      "when": "ثبت فرم",
-      "response": "{ ok, message, errors?: { <key>: <پیام خطا> }, close? }"
-    }
-  ],
-  "sdk": {
-    "package": "@didar/marketplace-sdk",
-    "factory": "createDidarMarketplaceSdk({ appId, targetOrigin, timeoutMs?, confirmTimeoutMs?, parentWindow? })",
-    "browserGlobal": "DidarMarketplaceSdk.create(...)",
-    "defaults": {
-      "timeoutMs": 10000,
-      "confirmTimeoutMs": 120000
-    },
-    "messageSource": "didar-marketplace-sdk",
-    "responseSource": "didar-marketplace-host",
-    "protocolVersion": 1,
-    "toastTypes": [
-      "error",
-      "exception",
-      "warning",
-      "success",
+  "capacity": {
+    "activePerAppLocation": 3,
+    "sidebarPerDetailLocation": 1,
+    "detailLocations": [
+      2,
+      4,
+      6,
+      8
+    ],
+    "listMaxIds": 100,
+    "payloadMaxFields": 100,
+    "payloadMaxBytes": 65536
+  },
+  "launch": {
+    "minKeyBytes": 32
+  },
+  "jsonOperation": {
+    "method": "POST",
+    "contentType": "application/json",
+    "maxFields": 100,
+    "maxKeyLength": 100,
+    "maxBodyBytes": 65536,
+    "bodyHash": "body_sha256",
+    "responseFields": [
+      "succeeded",
       "message",
-      "info"
-    ],
-    "toastOptions": [
-      "timeOut",
-      "closeButton",
-      "progressBar",
-      "enableHtml"
-    ],
-    "permissions": [
-      {
-        "permission": "toast:show",
-        "actions": [
-          "toast.show",
-          "toast.error",
-          "toast.warning",
-          "toast.success",
-          "toast.message",
-          "toast.info"
-        ],
-        "use": "نمایش toast"
-      },
-      {
-        "permission": "toast:clear",
-        "actions": [
-          "toast.clear"
-        ],
-        "use": "پاک کردن toast"
-      },
-      {
-        "permission": "popup:open",
-        "actions": [
-          "popup.open"
-        ],
-        "use": "باز کردن popup؛ selector هم باید برای اپ مجاز باشد"
-      },
-      {
-        "permission": "popup:close",
-        "actions": [
-          "popup.close"
-        ],
-        "use": "بستن popup فعلی"
-      },
-      {
-        "permission": "popup:closeAll",
-        "actions": [
-          "popup.closeAll"
-        ],
-        "use": "بستن همه‌ی popupها"
-      },
-      {
-        "permission": "popup:centerize",
-        "actions": [
-          "popup.centerize"
-        ],
-        "use": "وسط‌چین کردن popup"
-      },
-      {
-        "permission": "popup:isOpen",
-        "actions": [
-          "popup.isOpen"
-        ],
-        "use": "بررسی باز بودن popup؛ selector هم باید برای اپ مجاز باشد"
-      },
-      {
-        "permission": "confirm:show",
-        "actions": [
-          "confirm.show"
-        ],
-        "use": "نمایش confirm message داخلی دیدار"
-      }
-    ],
-    "methods": [
-      {
-        "method": "toast.success | toast.error | toast.warning | toast.message | toast.info",
-        "signature": "(title, body?, options?) => Promise<void>"
-      },
-      {
-        "method": "toast.show",
-        "signature": "(type, title, body?, options?) => Promise<void>"
-      },
-      {
-        "method": "toast.clear",
-        "signature": "(toastId?) => Promise<void>"
-      },
-      {
-        "method": "popup.open",
-        "signature": "(selector, { payload?, width?, height?, preventEscape? }?) => Promise<void>"
-      },
-      {
-        "method": "popup.close",
-        "signature": "(result?) => Promise<void>"
-      },
-      {
-        "method": "popup.closeAll",
-        "signature": "() => Promise<void>"
-      },
-      {
-        "method": "popup.centerize",
-        "signature": "(width?, height?) => Promise<void>"
-      },
-      {
-        "method": "popup.isOpen",
-        "signature": "(selector) => Promise<boolean>"
-      },
-      {
-        "method": "confirm.show",
-        "signature": "(message | { message?, description?, yes?, no?, checkbox? }) => Promise<{ confirmed, checkbox? }>"
-      },
-      {
-        "method": "request",
-        "signature": "(action, payload?) => Promise<response payload>"
-      }
-    ],
-    "errors": [
-      {
-        "error": "Didar marketplace access denied",
-        "meaning": "اپ مجاز نیست یا backend دسترسی را رد کرده است"
-      },
-      {
-        "error": "Didar marketplace origin denied",
-        "meaning": "دامنه‌ی اپ در فهرست originهای مجاز نیست"
-      },
-      {
-        "error": "Didar marketplace app denied",
-        "meaning": "مقدار appId معتبر نیست"
-      },
-      {
-        "error": "Didar marketplace permission denied: <permission>",
-        "meaning": "اپ permission لازم را ندارد"
-      },
-      {
-        "error": "Didar marketplace popup selector denied",
-        "meaning": "selector ارسالی برای اپ مجاز نیست"
-      },
-      {
-        "error": "Didar marketplace request timed out",
-        "meaning": "دیدار در زمان مشخص پاسخ نداده است"
-      }
+      "data"
     ]
   }
 }

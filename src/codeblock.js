@@ -71,21 +71,21 @@ const CHECK_ICON =
   '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
 
 /** بلوک کد تب‌دار: items = [{label, lang, code}] */
-export function codeTabs(items, { group = "", compact = false } = {}) {
+export function codeTabs(items, { group = "", compact = false, defaultLabel = items[0]?.label } = {}) {
   const tabs = items
     .map(
-      (it, i) =>
-        `<button class="cb-tab" type="button" role="tab" aria-selected="${i === 0}" data-label="${escapeHtml(it.label)}">${escapeHtml(it.label)}</button>`
+      (it) =>
+        `<button class="cb-tab" type="button" role="tab" aria-selected="${it.label === defaultLabel}" data-label="${escapeHtml(it.label)}">${escapeHtml(it.label)}</button>`
     )
     .join("");
   const controls = !compact ? `<div class="cb-tabs" role="tablist">${tabs}</div>` : items.length === 1
     ? `<span class="cb-caption" dir="auto">${escapeHtml(items[0].label)}</span>`
     : `<select class="cb-select" aria-label="انتخاب نمونه">${items.map(({ label }) =>
-        `<option value="${escapeHtml(label)}" dir="auto">${escapeHtml(label)}</option>`).join("")}</select>`;
+        `<option value="${escapeHtml(label)}" dir="auto"${label === defaultLabel ? " selected" : ""}>${escapeHtml(label)}</option>`).join("")}</select>`;
   const panels = items
     .map(
-      (it, i) =>
-        `<pre class="cb-panel" ${compact ? `aria-label="${escapeHtml(it.label)}"` : 'role="tabpanel"'} data-label="${escapeHtml(it.label)}"${i ? " hidden" : ""} tabindex="0"><code class="language-${escapeHtml(normalizeLang(it.lang))}">${highlight(it.code.replace(/\n$/, ""), it.lang)}</code></pre>`
+      (it) =>
+        `<pre class="cb-panel" ${compact ? `aria-label="${escapeHtml(it.label)}"` : 'role="tabpanel"'} data-label="${escapeHtml(it.label)}"${it.label === defaultLabel ? "" : " hidden"} tabindex="0"><code class="language-${escapeHtml(normalizeLang(it.lang))}">${highlight(it.code.replace(/\n$/, ""), it.lang)}</code></pre>`
     )
     .join("");
   return (

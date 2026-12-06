@@ -2,37 +2,18 @@
 title: کدهای وضعیت HTTP
 section: reference
 order: 4
-lead: قرارداد خطا پایدار است. تصمیم برنامه را بر اساس HTTP status و error.code بگیر و traceId را برای پیگیری نگه دار.
-description: envelope خطای مارکت‌پلیس، HTTP statusها با رفتار پیشنهادی، و همه‌ی کدهای خطا.
+lead: خطای نصب، OAuth و اجرای پلاگین را بر اساس قرارداد همان مسیر بررسی کن.
+description: خطای نصب، OAuth و اجرای پلاگین را بر اساس قرارداد همان مسیر بررسی کن.
 ---
 
 ## Envelope خطا {#envelope}
 
-```json title="Error response"
-{
-  "succeeded": false,
-  "data": null,
-  "error": {
-    "code": "RUNTIME_ENTITY_ACCESS_DENIED",
-    "message": "The requested entity is outside the runtime context.",
-    "details": null
-  },
-  "meta": {
-    "traceId": "0HN...",
-    "correlationId": null,
-    "timestampUtc": "2026-09-30T10:00:00Z"
-  }
-}
-```
-
-متن `message` برای انسان است؛ آن را parse نکن.
+در [درخواست نصب](/installation-authorization#step-4)، پاسخ موفق مستقل است. در شکست ممکن است error.code و traceId در envelope بیایند. code و token را وارد لاگ نکن. خطای OAuth قالب مستقل error و error_description دارد.
 
 ## HTTP statusها {#status}
 
-<!--STATUS_TABLE-->
+برای نصب، ۴۰۰ یعنی grant، callback یا ورودی نیاز به بررسی دارد. ۴۰۱ یعنی credential یا code معتبر نیست. ۴۰۹ و ۴۱۰ برای code مصرف‌شده یا منقضی‌اند. ۵۰۲ یعنی تکمیل نصب موفق نشده یا timeout شده است.
 
 ## کدهای خطا {#codes}
 
-<!--ERROR_TABLE-->
-
-راهنمای رفتار امن در برابر خطا و retry: [چک‌لیست امنیت](/security#errors). کدهای خطای تبادل launchCode: [Runtime Token](/runtime-token#errors).
+[کدها و رفتار پیشنهادی نصب](/installation-authorization#step-4) و [خطاهای OAuth اختیاری](/installation-authorization#oauth) را بخوان. در خطای JWT یا بدنه‌ی JSON، قبل از هر اثر عملیات را متوقف کن.

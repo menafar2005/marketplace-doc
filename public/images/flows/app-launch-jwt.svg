@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="720" height="288" viewBox="0 0 720 288" role="img" aria-labelledby="title description">
+  <title id="title">سه بخش App Launch JWT</title>
+  <desc id="description">JWT فشرده سه بخش Base64URL دارد. از چپ به راست Header شامل الگوریتم، Payload شامل اطلاعات اجرا، و Signature شامل امضای دو بخش اول است.</desc>
+  <rect x="1" y="1" width="718" height="286" rx="18" fill="#152221" stroke="#3d5d59" stroke-width="2"/>
+  <g font-family="Vazirmatn, Tahoma, sans-serif" text-anchor="middle" direction="rtl">
+    <text x="360" y="43" fill="#f3faf9" font-size="26" font-weight="700">سه بخش App Launch JWT</text>
+    <text x="360" y="76" fill="#b9cecb" font-size="18">بخش‌ها از چپ به راست می‌آیند و با نقطه جدا می‌شوند</text>
+    <g fill="#e1ecea" font-size="20" font-weight="600">
+      <text x="125" y="190">الگوریتم و نوع توکن</text>
+      <text x="360" y="190">کاربر و زمینه‌ی اجرا</text>
+      <text x="595" y="190">امضای دو بخش اول</text>
+    </g>
+    <text x="360" y="255" fill="#b9cecb" font-size="20">دو بخش اول JSON هستند. بخش سوم بایت‌های امضاست.</text>
+  </g>
+  <g font-family="Consolas, Menlo, monospace" text-anchor="middle">
+    <rect x="34" y="106" width="182" height="46" rx="10" fill="#173f39" stroke="#63dcca"/>
+    <rect x="269" y="106" width="182" height="46" rx="10" fill="#243754" stroke="#96b9f4"/>
+    <rect x="504" y="106" width="182" height="46" rx="10" fill="#47354c" stroke="#dfb1ee"/>
+    <g font-size="23" font-weight="700">
+      <text x="125" y="136" fill="#9cefe2">Header</text>
+      <text x="360" y="136" fill="#c1d8ff">Payload</text>
+      <text x="595" y="136" fill="#f3d9fa">Signature</text>
+      <text x="242" y="136" fill="#dbe8e6">.</text>
+      <text x="477" y="136" fill="#dbe8e6">.</text>
+    </g>
+    <g font-size="15" fill="#b9cecb">
+      <text x="125" y="215">alg, typ</text>
+      <text x="360" y="215">iss, aud, exp, user_id, …</text>
+      <text x="595" y="215">HMAC-SHA-256</text>
+    </g>
+  </g>
+</svg>

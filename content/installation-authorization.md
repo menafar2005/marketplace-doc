@@ -2,154 +2,197 @@
 title: تکمیل نصب
 section: start
 order: 31
-lead: نصب وقتی تمام می‌شود که سرور تو آن را کامل کند، نه وقتی ادمین دکمه‌ی تأیید را می‌زند. این صفحه توضیح می‌دهد بعد از تأیید ادمین چه درخواستی به مسیر نصب پلاگین تو می‌رسد، سرور تو با آن چه کند، در جواب چه می‌گیرد و چه چیزی را باید ذخیره کند؛ و همه‌ی این‌ها را با تمپلیت کد به چهار زبان نشان می‌دهد.
-description: قدم‌به‌قدم تکمیل نصب پلاگین دیدار؛ لینک نصب، تأیید ادمین، callback با code و state، درخواست CompleteInstallation، فیلدهای پاسخ، ذخیره‌ی نتیجه و تمپلیت کد Node.js، Python، PHP و C#.
+lead: نصب وقتی تمام می‌شود که سرور تو کد نصب را برای API Key مبادله کند. این صفحه از تأیید ادمین تا دریافت و نگه‌داری کلید را قدم‌به‌قدم نشان می‌دهد.
+description: لینک نصب، رضایت ادمین، callback و state، تبادل کد برای API Key و OAuth اختیاری.
 ---
 
 ## تکمیل نصب چیست؟ {#what}
 
-وقتی ادمین یک کسب‌وکار پلاگین تو را تأیید می‌کند، دیدار هنوز نصب را ثبت نهایی نکرده است. دیدار مرورگر ادمین را به **Callback URL** پلاگین برمی‌گرداند و یک `code` نصب در آدرس می‌گذارد. این کد یعنی «ادمین تأیید کرد»، ولی خودش نصب نیست. سرور تو باید این کد را همراه **Client ID** و **Client secret** پلاگین به دیدار بفرستد. فقط در این صورت دیدار مطمئن می‌شود که طرف مقابل واقعاً همان پلاگینی است که ادمین تأییدش کرده، و نصب را کامل می‌کند.
-
-این طراحی دو فایده دارد. اول اینکه هیچ‌کس نمی‌تواند خودش را جای پلاگین تو جا بزند؛ کسی که Client secret را ندارد نمی‌تواند نصبی را کامل کند. دوم اینکه این قدم تنها لحظه‌ای است که پلاگین تو باخبر می‌شود کسب‌وکار تازه‌ای نصبش کرده؛ در جواب، دیدار می‌گوید نصب روی کدام BizDomain انجام شد و کدام دسترسی‌ها تأیید شدند.
-
-در [ساختار پلاگین](/plugin-anatomy) این همان **مسیر نصب** است. تکمیل نصب برای هر کسب‌وکار فقط یک‌بار اتفاق می‌افتد.
-
-![Installation flowchart: install link, Allow & Install, Callback URL, state check, CompleteInstallation, store, account, setup](/images/flows/installation-flow.png "کل جریان در یک نگاه؛ شماره‌ها همان قدم‌های این صفحه است")
+نصب یعنی ادمین یک BizDomain اجازه می‌دهد پلاگین تو به کسب‌وکارش وصل شود. این اجازه در backend تو با مبادله‌ی یک `code` یک‌بارمصرف به اعتبارنامه‌ی اتصال تبدیل می‌شود.
 
 ## قدم ۱: ادمین لینک نصب را باز می‌کند {#step-1}
 
-همه‌چیز با **لینک نصب** شروع می‌شود؛ آدرسی که از Developer Hub برمی‌داری (**Share install link**) و به ادمین کسب‌وکارها می‌دهی. [لینک نصب](/publishing#install-link)
-
-اگر ادمین را از سایت خودت به لینک نصب می‌فرستی (مثلاً با یک دکمه‌ی «نصب در دیدار»)، پیش از آن یک مقدار تصادفی به اسم [state](/state-parameter) بساز و در session همان کاربر نگه دار. در قدم ۳ همین مقدار برمی‌گردد و به تو اطمینان می‌دهد که callback واقعاً ادامه‌ی جریانی است که خودت شروع کرده‌ای.
+آدرس شروع نصب را از پنل اپ بردار. پیش از نصب عادی، پلاگین باید Live و امکان نصب آن فعال باشد. نصب اپ خصوصی بیرون از کسب‌وکار مالک به اشتراک‌گذاری هم نیاز دارد. [انتشار](/publishing)
 
 ## قدم ۲: ادمین پلاگین را تأیید می‌کند {#step-2}
 
-دیدار صفحه‌ی تأیید نصب را به ادمین نشان می‌دهد: نام پلاگین و سازنده‌اش، BizDomainی که پلاگین رویش نصب می‌شود، دسترسی‌هایی که پلاگین خواسته، و کاربرانی که به پلاگین دسترسی خواهند داشت. ادمین **تأیید دسترسی به اطلاعات و نصب** را می‌زند. این صفحه کاملاً در اختیار دیدار است و پلاگین تو نمی‌تواند چیزی در آن تغییر دهد؛ تنها چیزی که روی آن اثر دارد نامی است که در Developer Hub گذاشته‌ای و scopeهایی که خواسته‌ای. برای همین نام روشن و کمترین scope لازم، شانس تأیید را بیشتر می‌کند. [Scopeها](/scopes#choosing)
+ادمین وارد دیدار می‌شود، مجوزها و کاربران مجاز را می‌بیند و نصب را تأیید می‌کند. در حالت SelectedUsers فقط کاربرهای انتخاب‌شده از UI و اجرای پلاگین استفاده می‌کنند، حتی اگر کاربر دیگری ادمین باشد.
 
 ## قدم ۳: دیدار به Callback URL برمی‌گردد {#step-3}
 
-بعد از تأیید، دیدار مرورگر ادمین را به Callback URL پلاگین هدایت می‌کند. این یک درخواست معمولی مرورگر است، پس هر چیزی که سرور تو برگرداند همان صفحه‌ای است که ادمین می‌بیند:
-
-```http title="GET"
-https://your-app.example.com/didar/callback?code=INSTALLATION_CODE&state=STATE
+```http
+GET https://app.example/callback?code=<one-time-code>&state=<state>
 ```
 
-| پارامتر query | توضیح |
-| --- | --- |
-| `code` | کد نصب؛ در قدم ۴ آن را به دیدار می‌فرستی. |
-| `state` | اگر در قدم ۱ ساخته باشی، همان مقدار برمی‌گردد. پیش از ادامه با مقدار session مقایسه کن و اگر برابر نبود، درخواست را رد کن. |
+code opaque و اعتبار پیش‌فرض آن پنج دقیقه است. پس از نصب موفق دوباره قابل استفاده نیست. اگر state غیرخالی را همراه شروع نصب فرستاده‌ای، همان مقدار برمی‌گردد. پیش از مبادلهٔ code، [state را با نشست امن آغازکننده](/state-parameter) تطبیق بده. code و state را log نکن.
+
+مقدار callback باید دقیقاً با مقدار ثبت‌شده و درخواست اولیه یکسان باشد. fragment و userinfo مجاز نیستند. HTTPS لازم است و HTTP فقط روی loopback توسعه مجاز است. حداکثر طول state و redirect_uri برابر ۲۰۰۰، code و client_id برابر ۲۰۰، و client_secret برابر ۲۰۰۰ کاراکتر است.
 
 ## قدم ۴: سرور تو نصب را کامل می‌کند {#step-4}
 
-حالا سرور تو `code` را همراه credentialهای پلاگین به دیدار می‌فرستد. این درخواست مستقیم از سرور تو به دیدار (server-to-server) می‌رود و به ورود هیچ کاربری نیاز ندارد. چون Client secret در بدنه‌ی آن است، **فقط از backend** فرستاده می‌شود.
+```http
+POST <MARKETPLACE_BASE_URL>/install/auth/token
+Content-Type: application/x-www-form-urlencoded
 
-```http title="POST"
-https://app.didar.me/api/MarketplaceInstall/CompleteInstallation
+grant_type=authorization_code&code=<code>&redirect_uri=<encoded-callback>&client_id=<client-id>&client_secret=<client-secret>
 ```
 
-| هدر | مقدار |
-| --- | --- |
-| `Content-Type` | `application/json` |
+در مسیر سازگار API Key، Client ID و Client Secret در فرم هستند. فقط بک‌اند پلاگین این درخواست را می‌فرستد. HTTP Basic مربوط به [OAuth اختیاری](#oauth-token) است.
 
-| پارامتر بدنه | توضیح |
-| --- | --- |
-| `Code` | مقدار `code` از قدم ۳. |
-| `ClientId` | Client ID پلاگین. |
-| `ClientSecret` | Client secret پلاگین. |
+پاسخ موفق بدون envelope است. `full api access` مقدار سازگاری scope همین مسیر است و refresh token صادر نمی‌شود.
 
-```bash title="cURL"
-curl --location 'https://app.didar.me/api/MarketplaceInstall/CompleteInstallation' \
---header 'Content-Type: application/json' \
---data-raw '{
-  "Code": "INSTALLATION_CODE",
-  "ClientId": "YOUR_CLIENT_ID",
-  "ClientSecret": "YOUR_CLIENT_SECRET"
-}'
-```
-
-اگر همه‌چیز درست باشد، دیدار نتیجه‌ی نصب را برمی‌گرداند:
-
-```json title="200 OK"
+```json
 {
-  "Response": {
-    "Succeeded": true,
-    "Data": {
-      "InstallationId": 14,
-      "AppPublicId": "d38a8368-645d-4181-bc14-0e7b65020b5a",
-      "BizDomainId": "ffc39d03-0fcf-467d-88cc-b645ad92bf7c",
-      "ApiKey": "INSTALLATION_API_KEY",
-      "Scopes": ["basicinfo", "deals", "activities.fullaccess"],
-      "InstalledAt": "2026-09-29T09:55:22Z"
-    },
-    "Error": null,
-    "Meta": { "TraceId": "TRACE_ID", "CorrelationId": null }
-  }
+  "api_key": "<didar-api-key>",
+  "scope": "full api access"
 }
 ```
 
-| کلید JSON | توضیح |
-| --- | --- |
-| `Response.Succeeded` | موفق بودن تکمیل نصب. |
-| `Response.Data.InstallationId` | شناسه‌ی این نصب. |
-| `Response.Data.AppPublicId` | شناسه‌ی عمومی پلاگین؛ در صفحه‌ی تنظیمات همان `runtimeId` است. |
-| `Response.Data.BizDomainId` | کسب‌وکاری که پلاگین رویش نصب شد. |
-| `Response.Data.ApiKey` | کلید نصب؛ فقط رمزگذاری‌شده نگه‌داری شود. |
-| `Response.Data.Scopes` | scopeهایی که ادمین تأیید کرد. |
-| `Response.Data.InstalledAt` | زمان نصب (UTC). |
-| `Response.Meta.TraceId` | شناسه‌ی پیگیری برای پشتیبانی. |
+| وضعیت | کد | اقدام |
+| --- | --- | --- |
+| 401 | `INVALID_CLIENT_CREDENTIALS` | Client ID و Secret بک‌اند را با پنل تطبیق بده. |
+| 401 | `INSTALLATION_CODE_INVALID` | مسیر نصب درست و کد دریافتی را بررسی کن. |
+| 409 | `INSTALLATION_CODE_ALREADY_USED` | برای نصب دوباره code تازه بگیر. |
+| 410 | `INSTALLATION_CODE_EXPIRED` | نصب را دوباره شروع کن. |
+| 400 | `INVALID_REDIRECT_URI` | مقدار callback را دقیقاً یکسان کن. |
+| 400 | `UNSUPPORTED_GRANT_TYPE` | مقدار `authorization_code` را بفرست. |
+| 400 | `INVALID_TOKEN_REQUEST` | فرمت URL-encoded، فیلدهای فرم و حدود آن‌ها را بررسی کن. |
+| 502 | `DIDAR_INSTALLATION_FAILED` یا `DIDAR_INSTALLATION_TIMEOUT` | نصب را موفق ثبت نکن. وضعیت اتصال را بررسی کن و در صورت نیاز با code تازه شروع کن. |
 
-> [!NOTE]
-> قالب این endpoint با بقیه‌ی APIهای مارکت‌پلیس فرق دارد، چون روی خود دیدار (`app.didar.me`) است: نام فیلدها PascalCase است و نتیجه داخل `Response` قرار دارد. اگر کتابخانه‌ی HTTP تو نام‌ها را خودکار camelCase می‌کند (مثل تنظیمات پیش‌فرض `System.Net.Http.Json` در .NET)، این رفتار را برای این درخواست خاموش کن.
+خطای این مسیر ممکن است برخلاف پاسخ موفق envelope داشته باشد.
 
-> [!WARNING]
-> اگر `INVALID_CLIENT_CREDENTIALS` گرفتی، Client ID و Client secret را با Developer Hub مقایسه کن؛ شاید secret را Refresh کرده‌ای و سرور هنوز مقدار قدیمی را دارد.
+```json
+{
+  "succeeded": false,
+  "data": null,
+  "error": {"code":"<code>","message":"<message>"},
+  "meta": {"traceId":"<trace-id>","correlationId":null,"timestampUtc":"<UTC>"}
+}
+```
+
+[جزئیات اندپوینت تکمیل نصب](/api-complete-installation) · [آموزش کامل نصب و نمایش](/tutorial-first-app#step-2)
 
 ## قدم ۵: نتیجه را ذخیره کن {#step-5}
 
-یک پلاگین روی کسب‌وکارهای زیادی نصب می‌شود و باید بداند کدام‌ها هستند و هر کدام چه چیزی را مجاز کرده‌اند. نتیجه‌ی هر نصب را در دیتابیس خودت نگه دار:
-
-| داده | چرا |
-| --- | --- |
-| `BizDomainId` و `InstallationId` | کلید اصلی هر نصب. یک پلاگین می‌تواند روی چند BizDomain نصب باشد. |
-| `Scopes` | بدانی در این کسب‌وکار کدام قابلیت‌ها مجازند و قابلیت غیرمجاز را به کاربر نشان ندهی. |
-| `ApiKey` | فقط رمزگذاری‌شده در secret storage. درخواست‌های داده با این کلید فرستاده نمی‌شوند. |
-| زمان نصب و وضعیت فعال/لغوشده | مدیریت چرخه‌ی عمر نصب. |
-
-بعد از ذخیره، ادمین را به قدم بعدی ببر. این قدم به این بستگی دارد که پلاگین تو حساب کاربری دارد یا نه:
-
-| وضعیت ادمین در سیستم تو | چه کنی |
-| --- | --- |
-| پلاگین حساب کاربری ندارد | یک صفحه‌ی ساده‌ی «نصب کامل شد، به دیدار برگرد» نشان بده. [تمپلیت](#template) همین کار را می‌کند. |
-| کاربر جدید است | او را به ساخت حساب ببر، حساب تازه را به همین `BizDomainId` وصل کن و بعد به راه‌اندازی یا [تنظیمات پلاگین](/app-settings) ببر. |
-| حساب دارد ولی وارد نشده | او را به صفحه‌ی ورود ببر، بعد از ورود حساب را به همین `BizDomainId` وصل کن و به راه‌اندازی یا تنظیمات ببر. |
-| وارد شده است | نصب را به حساب فعلی وصل کن و او را به راه‌اندازی یا تنظیمات ببر. |
-
-در هر حال، چه نصب موفق باشد چه نه، به ادمین پیام روشن نشان بده؛ نه یک صفحه‌ی خطای فنی.
+سرور تو `api_key` را رمزگذاری و با تفکیک اتصال مشتریان نگه می‌دارد. پاسخ موفق شناسه‌ی کسب‌وکار ندارد. اعتبارنامه را پیش از استفاده به اتصال و حساب تأییدشده‌ی پلاگین وصل کن. از ساختار code یا ورودی خام مرورگر برای تشخیص tenant استفاده نکن. موفقیت را فقط پس از پاسخ معتبر و ثبت امن اعتبارنامه به کاربر نشان بده.
 
 ## بعد از نصب {#after}
 
-- اکستنشن‌های پلاگین برای کاربرانی که ادمین هنگام نصب انتخاب کرده در دیدار ظاهر می‌شوند.
-- پلاگین در فهرست **اپ‌های نصب‌شده‌ی** آن کسب‌وکار قرار می‌گیرد. کاربر از همان‌جا به [تنظیمات پلاگین](/app-settings) می‌رسد و ادمین می‌تواند پلاگین را **حذف نصب** کند.
+برای احراز هویت و عملیات داده از API Key نصب یا OAuth محیط استفاده کن. [مستندات API دیدار](/api/start-API) قرارداد درخواست‌ها را توضیح می‌دهد. در نمونهٔ آموزشی عملیات تجاری با داده‌ی آزمایشی نشان داده می‌شود.
+
+### OAuth اختیاری {#oauth}
+
+اختیاری و نیازمند آماده‌بودن integration سمت دیدار در همان محیط است. [مسیر سازگار API Key](#step-4) مستقل است. OAuth برای backend محرمانه است. public client و PKCE جزو این قرارداد نیستند و SPA یا اپ موبایل نباید Client Secret داشته باشد.
+
+#### شروع مرورگری {#authorize}
+
+```http
+GET <MARKETPLACE_BASE_URL>/oauth/authorize?response_type=code&client_id=<id>&redirect_uri=<encoded-callback>&state=<state>
+```
+
+این درخواست صفحهٔ رضایت را باز می‌کند. پس از تأیید ادمین و دریافت callback، بک‌اند پلاگین [state را بررسی می‌کند](/state-parameter) و code را مبادله می‌کند.
+
+#### تبادل کد {#oauth-token}
+
+```http
+POST <MARKETPLACE_BASE_URL>/oauth/token
+Authorization: Basic <base64(formEncode(client_id):formEncode(client_secret))>
+Content-Type: application/x-www-form-urlencoded
+
+grant_type=authorization_code&code=<code>&redirect_uri=<encoded-callback>
+```
+
+اعتبارنامهٔ اپ فقط در HTTP Basic است. هر جزء credential را جداگانه با فرم URL-encoded کد کن، سپس با `:` وصل و به Base64 تبدیل کن.
+
+```javascript
+const formEncode = (value) => new URLSearchParams({ v: value }).toString().slice(2);
+const pair = [clientId, clientSecret].map(formEncode).join(":");
+const authorization = "Basic " + Buffer.from(pair, "utf8").toString("base64");
+```
+
+```json
+{
+  "access_token": "<opaque-access-token>",
+  "token_type": "Bearer",
+  "expires_in": 3600,
+  "refresh_token": "<opaque-refresh-token>",
+  "scope": "contacts deals.fullaccess",
+  "api_domain": "https://<didar-api-host>"
+}
+```
+
+scope بالا مثال است. access token را opaque نگه دار. `api_domain` مقصد [API دادهٔ دیدار](/api/start-API) است. مجوز به نصب و سازمان وابسته است و اجازهٔ impersonation ادمین را نمی‌دهد.
+
+#### تمدید {#refresh}
+
+```http
+POST <MARKETPLACE_BASE_URL>/oauth/token
+Authorization: Basic <app-credentials>
+Content-Type: application/x-www-form-urlencoded
+
+grant_type=refresh_token&refresh_token=<latest-refresh-token>
+```
+
+access token به‌طور پیش‌فرض ۶۰ دقیقه و refresh token با پنجرهٔ لغزان ۶۰ روز اعتبار دارد. تمدید موفق هر دو توکن را عوض و access قبلی همان نشست را بلافاصله نامعتبر می‌کند. تمدید را برای هر اتصال سری و ذخیرهٔ جفت جدید را اتمیک انجام بده. refresh قبلی قابل استفاده نیست. افزایش scope به رضایت جدید نیاز دارد و گردش فعلی آن حذف و نصب مجدد است.
+
+#### قطع اتصال {#revoke}
+
+```http
+POST <MARKETPLACE_BASE_URL>/oauth/revoke
+Authorization: Basic <app-credentials>
+Content-Type: application/x-www-form-urlencoded
+
+token=<token>&token_type_hint=refresh_token
+```
+
+ابطال access فقط همان access را باطل می‌کند. ابطال refresh نصب OAuth را لغو می‌کند. پاسخ موفق `{}` است. توکن ناشناخته یا متعلق به اپ دیگر `200` می‌گیرد و اتصال دیگری را تغییر نمی‌دهد.
+
+#### اعلان حذف نصب OAuth {#uninstall-callback}
+
+```http
+DELETE https://app.example/callback
+Authorization: Basic <app-credentials>
+X-Marketplace-Event-Id: <stable-event-id>
+Content-Type: application/json
+```
+
+```json
+{
+  "client_id":"<client-id>",
+  "biz_domain_id":"<business-guid>",
+  "user_id":"<uninstall-actor-guid>",
+  "timestamp":"<UTC>"
+}
+```
+
+Basic را با اعتبارنامهٔ اپ بررسی کن و event ID ثابت را به‌صورت idempotent پردازش کن. تحویل ممکن است تکرار شود. فقط `2xx` موفق است، مهلت تحویل ده ثانیه است و redirect دنبال نمی‌شود. قطع دسترسی OAuth به نتیجهٔ callback وابسته نیست. این اعلان مختص نصب OAuth است.
+
+#### خطاها {#oauth-errors}
+
+پاسخ‌های OAuth دارای `Cache-Control: no-store` و `Pragma: no-cache` هستند. شکل خطا مستقل است.
+
+```json
+{"error":"invalid_grant","error_description":"<description>"}
+```
+
+| کد | اقدام |
+| --- | --- |
+| `invalid_client` | Basic و encoding اعتبارنامهٔ اپ را بررسی کن. |
+| `invalid_grant` | از آخرین refresh استفاده کن. برای code یا refresh منقضی/مصرف‌شده جریان رضایت را دوباره شروع کن. |
+| `invalid_request` | پارامترها و فرمت درخواست را اصلاح کن. |
+| `unsupported_grant_type` | grant را متناسب با تبادل کد یا تمدید بفرست. |
+| `temporarily_unavailable` | با `503` آماده‌بودن یکپارچه‌سازی را بررسی کن. با `429` به `Retry-After: 60` احترام بگذار. |
+
+سقف پایهٔ authorize، token و revoke برابر ۶۰ درخواست در دقیقه برای هر IP است.
 
 ## تمپلیت کد {#template}
 
-این تمپلیت کل مسیر نصب را پیاده می‌کند: چک کردن `code` و `state`، فرستادن `CompleteInstallation`، ذخیره‌ی نتیجه و نشان دادن پیام به ادمین. آدرس آن (`/didar/callback`) را در Developer Hub در فیلد Callback URL ثبت کن. متغیرهای محیطی `DIDAR_CLIENT_ID` و `DIDAR_CLIENT_SECRET` را از تب OAuth & access scopes برمی‌داری.
+کد callback، state و تبادل فرم را در [کد کامل ساخت اولین پلاگین](/tutorial-first-app#full-code) ببین.
 
-<!--TEMPLATE:install-->
-
-تمپلیت از یک لایه‌ی ذخیره‌سازی ساده استفاده می‌کند که فقط برای توسعه است. در محیط واقعی آن را با دیتابیس خودت عوض کن و `ApiKey` را با یک کلید واقعی رمزگذاری کن:
-
-<!--TEMPLATE:store-->
-
-همه‌ی تمپلیت‌های این داک بخشی از یک پروژه‌ی نمونه‌اند و از همین نام‌ها استفاده می‌کنند؛ فایلی که همه‌ی مسیرها را کنار هم می‌گذارد در [ساختار پلاگین](/plugin-anatomy#in-code) آمده است.
-
-## هنوز مستند نشده {#open}
-
-> [!WARNING]
-> این موارد هنوز در منبع فنی نیامده‌اند و در این داک حدس زده نمی‌شوند: اینکه اگر ادمین روی صفحه‌ی تأیید انصراف بدهد چه درخواستی (اگر هست) به Callback URL می‌رسد، و اینکه پلاگین چطور از حذف نصب باخبر می‌شود.
 
 ## بعد از این بخوان {#read-next}
 
-- [پارامتر state](/state-parameter): جلوگیری از callback جعلی.
-- [Runtime Token](/runtime-token): قدم بعدی، وقتی کاربر از پلاگین استفاده می‌کند.
-- [مرجع API: تکمیل نصب](/api-complete-installation)
+- [پارامتر state](/state-parameter)
+- [ساخت اولین پلاگین](/tutorial-first-app)
+- [مرجع Callback URL](/api-app-callback)
+- [دریافت App Launch JWT](/runtime-token)

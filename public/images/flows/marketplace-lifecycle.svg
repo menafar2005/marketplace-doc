@@ -1,0 +1,44 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="640" height="438" viewBox="0 0 640 438" role="img" aria-labelledby="title description">
+  <title id="title">نصب، اتصال به داده و اجرای پلاگین</title>
+  <desc id="description">دیدار پس از رضایت ادمین، مرورگر را به بک‌اند پلاگین هدایت می‌کند. بک‌اند کد نصب را برای اعتبارنامه مبادله می‌کند. برای هر اجرا، مرورگر درخواست امضاشده را به پلاگین می‌رساند.</desc>
+  <defs>
+    <marker id="arrow" markerWidth="7" markerHeight="7" refX="6" refY="3.5" orient="auto" markerUnits="strokeWidth">
+      <path d="M0 0 7 3.5 0 7" fill="#6de0ce"/>
+    </marker>
+  </defs>
+  <rect x="1" y="1" width="638" height="436" rx="18" fill="#142322" stroke="#39615b" stroke-width="2"/>
+  <g fill="#203936" stroke="#39615b">
+    <rect x="24" y="22" width="154" height="48" rx="9"/>
+    <rect x="243" y="22" width="154" height="48" rx="9"/>
+    <rect x="462" y="22" width="154" height="48" rx="9"/>
+    <rect x="24" y="88" width="592" height="96" rx="9"/>
+    <rect x="24" y="198" width="592" height="112" rx="9"/>
+    <rect x="24" y="324" width="592" height="94" rx="9"/>
+  </g>
+  <g fill="#eaf9f7" font-family="Vazirmatn, Tahoma, sans-serif" text-anchor="middle" direction="rtl">
+    <g font-size="21" font-weight="bold">
+      <text x="539" y="53">دیدار</text>
+      <text x="320" y="53">مرورگر کاربر</text>
+      <text x="101" y="53">بک‌اند پلاگین</text>
+      <text x="539" y="116">نصب</text>
+      <text x="539" y="225">اتصال به داده</text>
+      <text x="539" y="353">نمایش و اجرا</text>
+    </g>
+    <g font-size="18">
+      <text x="430" y="147">رضایت ادمین</text>
+      <text x="210" y="147">کد نصب و state</text>
+      <text x="320" y="251">تبادل کد نصب</text>
+      <text x="320" y="299">اعتبارنامهٔ اتصال</text>
+      <text x="430" y="385">اجرای تازه</text>
+      <text x="210" y="385">درخواست امضاشده</text>
+    </g>
+  </g>
+  <g stroke="#6de0ce" stroke-width="2" marker-end="url(#arrow)">
+    <path d="M539 165H326"/>
+    <path d="M314 165H101"/>
+    <path d="M102 261H538"/>
+    <path d="M538 281H102"/>
+    <path d="M539 401H326"/>
+    <path d="M314 401H101"/>
+  </g>
+</svg>

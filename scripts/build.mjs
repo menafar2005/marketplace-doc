@@ -5,17 +5,20 @@ import { execSync } from "node:child_process";
 import { join, dirname } from "node:path";
 import { fileURLToPath } from "node:url";
 import { createMarked, extractToc, plainText, renderMarkdown } from "./lib/markdown.mjs";
-import { appEndpointPage, catalogPage, endpointHtml, endpointMarkdown, endpointSlug } from "./lib/api-pages.mjs";
-import { groups, baseUrl } from "../spec/endpoints.mjs";
-import { templateMarkdown } from "./lib/templates.mjs";
+import { endpointPage, catalogPage } from "./lib/api-pages.mjs";
 import { buildDidarPages } from "./lib/didar-pages.mjs";
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "..");
 const platform = JSON.parse(readFileSync(join(root, "spec/platform.json"), "utf8"));
-// قرارداد ماشین‌خوان اکستنشن JSON (نسخه‌ی ۱) و نمونه‌ی کامل آن، همان‌طور که تیم فنی دیدار منتشر کرده
-const jsonExtSchemaRaw = readFileSync(join(root, "spec/json-extension/didar-json-extension.schema.json"), "utf8").trim();
-const jsonExtSampleRaw = readFileSync(join(root, "spec/json-extension/didar-json-extension.sample.json"), "utf8").trim();
-const jsonExtension = { schema: JSON.parse(jsonExtSchemaRaw), sample: JSON.parse(jsonExtSampleRaw) };
+const redirects = JSON.parse(readFileSync(join(root, "spec/marketplace-redirects.json"), "utf8"));
+const jsonExtensionFiles = {
+  schema: "didar-json-extension.schema.json",
+  sample: "didar-json-extension.sample.json",
+};
+const jsonExtensionSources = Object.fromEntries(Object.entries(jsonExtensionFiles).map(([kind, file]) => [
+  kind, readFileSync(join(root, "spec/json-extension", file), "utf8").trim(),
+]));
+const jsonExtension = Object.fromEntries(Object.entries(jsonExtensionSources).map(([kind, raw]) => [kind, JSON.parse(raw)]));
 const marked = createMarked();
 
 function parseFrontmatter(raw, file) {
@@ -33,22 +36,6 @@ function parseFrontmatter(raw, file) {
   return { meta: { ...meta, order: Number(meta.order) }, body: m[2].replace(/^\n+/, "") };
 }
 
-const mdTable = (head, rows) =>
-  [`| ${head.join(" | ")} |`, `| ${head.map(() => "---").join(" | ")} |`, ...rows.map((r) => `| ${r.join(" | ")} |`)].join("\n");
-
-const injections = {
-  "<!--JSON_EXT_SCHEMA-->": "```json title=\"didar-json-extension.schema.json\"\n" + jsonExtSchemaRaw + "\n```",
-  "<!--JSON_EXT_SAMPLE-->": "```json title=\"didar-json-extension.sample.json\"\n" + jsonExtSampleRaw + "\n```",
-  "<!--STATUS_TABLE-->": mdTable(
-    ["Status", "معنی", "رفتار پیشنهادی"],
-    platform.httpStatuses.map((s) => [`\`${s.status}\``, s.meaning, s.action])
-  ),
-  "<!--ERROR_TABLE-->": mdTable(
-    ["کد", "توضیح"],
-    platform.errorCodes.map((e) => [`\`${e.code}\``, e.meaning])
-  ),
-};
-
 const pages = [];
 const appEndpoints = [];
 
@@ -57,22 +44,29 @@ const contentDir = join(root, "content");
 for (const file of readdirSync(contentDir).filter((f) => f.endsWith(".md")).sort()) {
   const slug = file.replace(/\.md$/, "");
   const { meta, body } = parseFrontmatter(readFileSync(join(contentDir, file), "utf8"), file);
-  let md = body;
-  for (const [marker, value] of Object.entries(injections)) md = md.replace(marker, value);
-  md = md.replace(/<!--TEMPLATE:([\w-]+)-->/g, (_, name) => templateMarkdown(root, name));
+  const md = slug === "json-extension-schema" ? body.replace(
+    /<!--JSON_EXT_(SCHEMA|SAMPLE)-->/g,
+    (_, marker) => {
+      const kind = marker.toLowerCase();
+      return `\`\`\`json title="${jsonExtensionFiles[kind]}"\n${jsonExtensionSources[kind]}\n\`\`\``;
+    },
+  ) : body;
   if (meta.method) {
-    appEndpoints.push({
+    const endpoint = {
       slug, type: "api", title: meta.title, section: meta.section, order: meta.order,
       lead: meta.lead, description: meta.lead, method: meta.method, path: meta.path,
       anchors: [meta.anchor, ...extractToc(md, marked).map(({ id }) => id)],
-      ...appEndpointPage(meta, md, marked),
-    });
+      ...endpointPage(meta, md, marked),
+    };
+    if (meta.group === "installation") pages.push(endpoint);
+    else appEndpoints.push(endpoint);
     continue;
   }
   pages.push({
     slug,
     type: slug === "build-with-mcp" ? "mcp" : "guide",
     title: meta.title,
+    sidebarTitle: meta.sidebarTitle,
     section: meta.section,
     order: meta.order,
     lead: meta.lead,
@@ -84,18 +78,15 @@ for (const file of readdirSync(contentDir).filter((f) => f.endsWith(".md")).sort
 }
 
 // ---- صفحه‌ها و منوی مرجع API ----
-const appGroup = { page: "api-app-endpoints", title: "مسیرهای اپ شما",
-  intro: "دیدار این مسیرهای HTTPS را روی سرور اپ شما فراخوانی می‌کند. آدرس‌ها را در Developer Hub ثبت کنید." };
-const apiGroups = [...groups, appGroup].map((group, i) => {
-  const order = 100 * (i + 1);
-  const entries = group === appGroup ? appEndpoints.map((page) => ({ ...page, order: order + page.order })).sort((a, b) => a.order - b.order) : group.endpoints.map((ep, j) => ({
-    slug: endpointSlug(ep), type: "api", title: ep.title, section: "reference", order: order + j + 1,
-    lead: ep.summary, description: ep.summary, method: ep.method, path: ep.path, anchors: [ep.id],
-    md: endpointMarkdown(ep), html: endpointHtml(ep),
-  }));
-  pages.push(catalogPage({ ...group, order }, entries), ...entries);
-  return { slug: group.page, title: group.title, items: entries.map(({ slug }) => slug) };
-});
+const appGroup = { page: "api-app-endpoints", title: "مسیرهای اپ شما", order: 700,
+  intro: "دیدار به همین مقصدها روی سرور پلاگین تو درخواست می‌فرستد." };
+const appEntries = appEndpoints.sort((a, b) => a.order - b.order).map((page) => ({ ...page, order: 700 + page.order }));
+pages.push(catalogPage(appGroup, appEntries), ...appEntries);
+
+const apiGroups = [
+  { title: "نصب و توکن", items: ["api-complete-installation", "runtime-token", "marketplace-data"] },
+  { slug: appGroup.page, title: appGroup.title, items: appEntries.map(({ slug }) => slug) },
+];
 
 pages.sort((a, b) => (a.section === b.section ? a.order - b.order : a.section === "start" ? -1 : 1));
 
@@ -133,12 +124,14 @@ const out = `// GENERATED by scripts/build.mjs — do not edit.\n` +
   `export const pages = ${JSON.stringify(pages)};\n` +
   `export const apiGroups = ${JSON.stringify(apiGroups)};\n` +
   `export const search = ${JSON.stringify(search)};\n` +
-  `export const spec = ${JSON.stringify({ baseUrl, groups, platform, jsonExtension })};\n` +
+  `export const platform = ${JSON.stringify(platform)};\n` +
+  `export const jsonExtension = ${JSON.stringify(jsonExtension)};\n` +
+  `export const redirects = ${JSON.stringify(redirects)};\n` +
   `export const meta = ${JSON.stringify(meta)};\n`;
 
 mkdirSync(join(root, "src/generated"), { recursive: true });
-const { didarPages, didarNav } = buildDidarPages(root);
+const { didarHome, didarPages, didarNav } = buildDidarPages(root);
 writeFileSync(join(root, "src/generated/didar.js"), `// GENERATED by scripts/build.mjs — do not edit.\n` +
-  `export const didarPages = ${JSON.stringify(didarPages)};\nexport const didarNav = ${JSON.stringify(didarNav)};\n`);
+  `export const didarHome = ${JSON.stringify(didarHome)};\nexport const didarPages = ${JSON.stringify(didarPages)};\nexport const didarNav = ${JSON.stringify(didarNav)};\n`);
 writeFileSync(join(root, "src/generated/content.js"), out);
 console.log(`built ${pages.length} Marketplace pages and ${didarPages.length} Mintlify pages @ ${meta.shortCommit}`);

@@ -2,7 +2,7 @@
 title: Client ID و Client secret
 section: start
 order: 14
-lead: Client ID و Client secret هویت پلاگین تو را به دیدار ثابت می‌کنند؛ مثل نام کاربری و رمز، ولی برای خود پلاگین. سرور تو با این دو، نصب را کامل می‌کند و هر launchCode را به Runtime Token تبدیل می‌کند. این صفحه می‌گوید این دو کجا پیدا می‌شوند، کجا به کار می‌روند، چطور نگه‌داری شوند و چطور secret را عوض کنی.
+lead: Client ID و Client secret هویت پلاگین تو را به دیدار ثابت می‌کنند. سرور تو از آن‌ها در نصب یا OAuth استفاده می‌کند و Client secret در شرایط مشخص کلید امضای اجراست.
 description: Client ID و Client secret پلاگین دیدار؛ چیست، کجا پیدا کنی، در کدام درخواست‌ها به کار می‌روند، نگه‌داری امن و Refresh کردن Client secret.
 ---
 
@@ -14,26 +14,19 @@ description: Client ID و Client secret پلاگین دیدار؛ چیست، ک�
 
 ## کجا استفاده می‌شوند؟ {#usage}
 
-credentials پلاگین فقط در دو درخواست به کار می‌روند، و در هر دو در بدنه‌ی درخواست می‌روند، نه در هدر:
-
-| درخواست | کی | نام فیلدها در بدنه | مرجع |
-| --- | --- | --- | --- |
-| تکمیل نصب | یک‌بار برای هر کسب‌وکار | `ClientId`، `ClientSecret` (PascalCase) | [CompleteInstallation](/api-complete-installation) |
-| دریافت Runtime Token | در هر اجرای اکستنشن | `clientId`، `clientSecret` (camelCase) | [runtime/token](/api-runtime-token) |
-
-به casing متفاوت دقت کن؛ نام اشتباه یعنی خطای `INVALID_CLIENT_CREDENTIALS`. هر دو درخواست فقط از backend فرستاده می‌شوند. درخواست‌های داده با credentials پلاگین فرستاده نمی‌شوند؛ آن‌ها Runtime Token لازم دارند.
+- در [نصب سازگار](/installation-authorization#step-4)، Client ID و Client secret در فرم درخواست backend هستند.
+- در [OAuth اختیاری](/installation-authorization#oauth)، هر دو در HTTP Basic فرستاده می‌شوند.
+- در اجرا، Client ID همان audience است. وقتی مقصد secret اختصاصی ندارد، Client secret اپ می‌تواند کلید امضا باشد. [قواعد کلید](/runtime-token#step-2)
 
 ## Client ID و Client secret را کجا پیدا کنم؟ {#find}
 
 ### پلاگین جدید {#new-apps}
 
-1. در [Developer Hub](/developer-hub) روی **Create an app** بزن.
-2. App name و Callback URL را وارد کن و Save بزن.
-3. در صفحه‌ی ویرایش، به تب **OAuth & access scopes** برو. Client ID و Client secret پایین همین تب هستند.
+بعد از ثبت اپ، شناسه و secret را از تنظیمات پنل بردار و به secret store سرور منتقل کن.
 
 ### پلاگین موجود {#existing-apps}
 
-در My apps از منوی ⋯ پلاگین گزینه‌ی **Edit app** را بزن و به تب **OAuth & access scopes** برو. Client secret پیش‌فرض پنهان است؛ با آیکون چشم نمایشش بده یا مستقیم کپی کن.
+مقادیر فعلی را در پنل همان اپ و تنظیمات backend بررسی کن. secret را از روی حدس یا به کمک ورودی مرورگر جایگزین نکن.
 
 ## نگه‌داری امن {#storing}
 
@@ -44,19 +37,9 @@ Client secret را مثل رمز پایگاه داده نگه دار: در مت�
 
 ## Client secret را چطور عوض کنم؟ {#refresh}
 
-اگر secret لو رفته یا سیاست امنیتی‌ات می‌خواهد:
-
-1. در تب **OAuth & access scopes**، روی **Refresh** بالای فیلد Client secret بزن.
-2. در پنجره‌ی تأیید، **Generate new client secret** را بزن.
-3. secret جدید را کپی کن و فوراً در تنظیمات سرورت بگذار.
-
-بعد از عوض کردن:
-
-- **secret قبلی همان لحظه از کار می‌افتد.** تا secret جدید را در سرورت نگذاری، تکمیل نصب و دریافت token با `INVALID_CLIENT_CREDENTIALS` شکست می‌خورند. اگر پلاگین Live است، یعنی در این فاصله هیچ کاربری نمی‌تواند از آن استفاده کند؛ پس عوض کردن secret و به‌روز کردن سرور را پشت سر هم انجام بده.
-- tokenهایی که قبلاً صادر شده‌اند باطل نمی‌شوند.
-- Client ID تغییر نمی‌کند. Client ID یک پلاگین موجود را نمی‌توان عوض کرد.
+اگر secret عوض شد، مقدار معتبر تازه را در secret store backend قرار بده و نصب و اجرا را در محیط تست بررسی کن. مقصدهایی که از Client secret به‌عنوان fallback استفاده می‌کنند هم باید با تغییر آن هماهنگ شوند.
 
 ## بعد از این بخوان {#read-next}
 
 - [تکمیل نصب](/installation-authorization)
-- [Runtime Token](/runtime-token)
+- [App Launch JWT](/runtime-token)

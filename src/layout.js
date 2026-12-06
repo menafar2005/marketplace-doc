@@ -1,7 +1,8 @@
 // قالب HTML صفحه‌ها: ساختار و رفتار Claude Platform Docs (هدر با تب، سایدبار ثابت با جستجو، TOC سمت مقابل)
 // با تم رنگی دیدار و جهت راست‌چین.
-import { apiGroups, pages, meta } from "./generated/content.js";
-import { didarNav, didarPages } from "./generated/didar.js";
+import { apiGroups, meta } from "./generated/content.js";
+import { didarNav } from "./generated/didar.js";
+import { bySlug } from "./docs-catalog.js";
 import { codeTabs } from "./codeblock.js";
 import { methodBadge } from "./method.js";
 
@@ -33,7 +34,7 @@ const I = {
 // ---- ناوبری: تب‌های بالا تعیین می‌کنند سایدبار چه گروه‌هایی نشان بدهد (مثل Claude Platform Docs) ----
 const TABS = [
   { label: "API", sections: [
-    { key: "didar-guide", label: "راهنما", href: "/api/quick-start" },
+    { key: "didar-guide", label: "راهنما", href: "/api/getting-started" },
     { key: "didar-reference", label: "مرجع فنی", href: `/${didarNav["didar-reference"][0].items[0]}` },
   ] },
   { label: "Marketplace", sections: [
@@ -49,19 +50,15 @@ const NAV = {
     { title: "شروع ساخت", items: ["tutorial-first-app", "build-with-mcp", "test-environment"] },
     { title: "Developer Hub", items: ["developer-hub", "registering-an-app", "client-id-and-client-secret"] },
     { title: "نصب و احراز هویت", items: ["installation-authorization", "state-parameter", "runtime-token", "scopes"] },
-    { title: "اکستنشن‌ها", items: ["app-extensions", "link-actions", "json-modals", "json-panels", "json-extension-schema", "custom-ui-extensions", "custom-modals", "custom-panels", "marketplace-sdk", "app-settings"] },
+    { title: "اکستنشن‌ها", items: ["app-extensions", "link-actions", "json-modals", "json-panels", "json-extension-schema", "custom-modals", "custom-panels", "marketplace-sdk", "app-settings"] },
     { title: "انتشار و امنیت", items: ["publishing", "security"] },
   ],
-  "marketplace-reference": [
-    { title: "مفاهیم پایه", items: ["api-concepts", "api-requests", "api-responses", "errors"] },
-    ...apiGroups,
-  ],
+  "marketplace-reference": apiGroups,
   ...didarNav,
 };
-export const bySlug = new Map([...pages, ...didarPages].map((p) => [p.slug, p]));
 const inGroup = (group, slug) => group.slug === slug || group.items.includes(slug);
 const sectionOf = (page) => page.raw !== undefined ? page.section
-  : NAV["marketplace-reference"].some((group) => inGroup(group, page.slug)) ? "marketplace-reference" : "marketplace-guide";
+  : page.section === "reference" ? "marketplace-reference" : "marketplace-guide";
 const tabOf = (section) => TABS.find((tab) => tab.sections.some(({ key }) => key === section));
 export const mcpUrl = (origin) => `${origin}/mcp`;
 
@@ -76,7 +73,7 @@ function head({ title, description, origin, path }) {
     `<meta property="og:title" content="${esc(title)}"><meta property="og:description" content="${esc(description)}">` +
     `<meta property="og:type" content="website"><link rel="canonical" href="${origin}${path}">` +
     `<link rel="icon" href="/favicon.svg" type="image/svg+xml">` +
-    `<link rel="alternate" type="text/markdown" href="${path === "/marketplace" ? "/llms.txt" : path + ".md"}">` +
+    `<link rel="alternate" type="text/markdown" href="${path === "/" ? "/index.md" : path === "/marketplace" ? "/llms.txt" : path + ".md"}">` +
     `<script>(function(){var t="dark";try{t=localStorage.getItem("theme")||"dark"}catch(e){}document.documentElement.setAttribute("data-theme",t);document.documentElement.className+=" js"})()</script>` +
     FONTS +
     `<link rel="stylesheet" href="/assets/site.css?v=${meta.shortCommit}">`
@@ -93,7 +90,7 @@ function header(section) {
     `<div class="topbar-end">` +
     `<button class="icon-btn" id="search-open" type="button" aria-label="جستجو در مستندات" aria-haspopup="dialog" aria-controls="docs-search" title="جستجو (Ctrl K)">${I.search}</button>` +
     `<button class="icon-btn" id="theme" type="button" aria-label="تغییر تم">${I.theme}</button>` +
-    `<a class="solid-btn" href="/build-with-mcp">اتصال MCP</a>` +
+    `<a class="solid-btn mcp-connect" href="/build-with-mcp">اتصال MCP</a>` +
     `</div></header>`
   );
 }
@@ -111,7 +108,7 @@ function searchDialog() {
 function footer() {
   return (
     `<footer class="site-footer"><span>© دیدار · Didar Developers · مستندات توسعه‌دهنده</span>` +
-    `<span>این صفحه را به ابزار AI بده: <a href="/llms.txt" dir="ltr">llms.txt</a> · <a href="/mcp" dir="ltr">MCP</a> · نسخه <code>${esc(meta.shortCommit)}</code></span></footer>`
+    `<span><a href="/build-with-mcp">اتصال مستندات به ابزارهای AI</a> · <a href="/llms.txt" dir="ltr">llms.txt</a> · نسخه <code>${esc(meta.shortCommit)}</code></span></footer>`
   );
 }
 
@@ -127,13 +124,11 @@ function sidebar(currentSlug, section) {
       return `<li><a href="/${slug}"${slug === currentSlug ? ' aria-current="page"' : ""}><span>${esc(p.sidebarTitle || p.title)}</span>${method}</a></li>`;
     }).join("");
     const list = `<ul class="nav-list">${links}</ul>`;
-    if (!section.endsWith("-reference")) return `<p class="nav-group">${esc(group.title)}</p>${list}`;
     return `<details class="api-nav-group"${inGroup(group, currentSlug) ? " open" : ""}><summary>${esc(group.title)}</summary>${list}</details>`;
   }).join("");
   return (
     `<nav class="sidebar" aria-label="فهرست داک"><details class="sidebar-menu" open><summary>فهرست داک</summary>` +
-    subnav +
-    (section.startsWith("marketplace-") ? `<a class="mcp-link" href="/build-with-mcp"${currentSlug === "build-with-mcp" ? ' aria-current="page"' : ""}>${I.plug}<span>اتصال به MCP دیدار</span></a>` : "") + groups +
+    subnav + groups +
     `</details></nav>`
   );
 }
@@ -141,14 +136,21 @@ function sidebar(currentSlug, section) {
 const mcpItems = (origin) => {
   const url = mcpUrl(origin);
   return [
-    { label: "Claude Code", lang: "bash", code: `claude mcp add --transport http didar ${url}`, hint: "در ترمینال پروژه‌ات اجرا کن:" },
-    { label: "Claude", lang: "text", code: url, hint: "در Settings › Connectors یک connector سفارشی اضافه کن و این آدرس را بده:" },
-    { label: "ChatGPT", lang: "text", code: url, hint: "در ChatGPT وارد Settings › Plugins شو، Developer mode را روشن کن و با دکمه‌ی + یک plugin سفارشی بساز: Connection را روی Server URL و Authentication را روی No Auth بگذار و این آدرس را بده:" },
-    { label: "Codex", lang: "bash", code: `codex mcp add didar --url ${url}\ncodex mcp list`, hint: "در Codex CLI اجرا کن. در Codex Desktop یا IDE Extension هم از Settings › MCP servers › Add server با نوع Streamable HTTP و همین آدرس استفاده کن:" },
-    { label: "Cursor", lang: "json", code: `{\n  "mcpServers": {\n    "didar": { "url": "${url}" }\n  }\n}`, hint: "این را در .cursor/mcp.json بگذار:" },
-    { label: "VS Code", lang: "json", code: `{\n  "servers": {\n    "didar": { "type": "http", "url": "${url}" }\n  }\n}`, hint: "این را در .vscode/mcp.json بگذار:" },
+    { label: "Claude Code", lang: "bash", code: `claude mcp add --transport http didar ${url}`, hint: "فرمان را در ترمینال پروژه اجرا کن." },
+    { label: "Claude", lang: "text", code: url, hint: "در <bdi>Settings › Connectors</bdi> یک connector سفارشی اضافه کن و این آدرس را وارد کن." },
+    { label: "ChatGPT", lang: "text", code: url, hint: "در ChatGPT تحت وب، از <bdi>Plugins › + › Add custom MCP server</bdi> شروع کن. در <bdi>Connection</bdi> آدرس HTTPS را وارد کن و <bdi>Create as a plugin</bdi> را بزن." },
+    { label: "Codex", lang: "bash", code: `codex mcp add didar --url ${url}\ncodex mcp list`, hint: "فرمان‌ها را در Codex CLI اجرا کن تا سرور اضافه شود و بتوانی آن را در فهرست سرورها ببینی." },
+    { label: "Cursor", lang: "json", code: `{\n  "mcpServers": {\n    "didar": { "url": "${url}" }\n  }\n}`, hint: "پیکربندی را در فایل <code dir=\"ltr\">.cursor/mcp.json</code> پروژه اضافه کن." },
+    { label: "VS Code", lang: "json", code: `{\n  "mcpServers": {\n    "didar": { "type": "http", "url": "${url}" }\n  }\n}`, hint: "برای GitHub Copilot از فرمان <bdi>MCP: Add Server</bdi> استفاده کن، آدرس سرور را بده و <bdi>Copilot Global</bdi> را انتخاب کن. برای پیکربندی پروژه، این نمونه را در <code dir=\"ltr\">.mcp.json</code> ریشهٔ پروژه قرار بده." },
   ];
 };
+
+function mcpConnectionCard(origin, description) {
+  const examples = mcpItems(origin).map(({ label, code, lang }) => ({ label, code, lang }));
+  return `<h2 id="mcp">MCP دیدار را به ابزار AI خودت وصل کن</h2>` +
+    `<div class="mcp-card"><span class="pill">مسیر پیش‌فرض</span><p>${description}</p>` +
+    codeTabs(examples, { defaultLabel: "ChatGPT" }) + `<a class="solid-btn lg" href="/build-with-mcp">اتصال در ۵ دقیقه ←</a></div>`;
+}
 
 function pager(slug, section) {
   const order = [...new Set(tabOf(section).sections.flatMap(({ key }) => NAV[key]).flatMap((group) => group.items))];
@@ -192,7 +194,11 @@ export function renderPage(page, origin) {
     const hints = items.map((it) => `<p class="hint" data-for="${esc(it.label)}">${it.hint}</p>`).join("");
     body = body.replace("<!--MCP_TABS-->", `<div class="mcp-hints">${hints}</div>` + codeTabs(items.map(({ hint, ...r }) => r)));
   }
-  const actions = `<button class="pill-btn" id="copy-md" type="button" data-src="/${page.slug}.md">${I.copy}<span>کپی صفحه</span></button>`;
+  if (page.slug === "api/ai-mcp-guide") {
+    body = body.replace("<!--MCP_CONNECTION-->", mcpConnectionCard(origin,
+      "<strong>اینتگریشن API دیدار را با ابزار AI خودت بساز.</strong> MCP راهنما، اندپوینت‌ها و نمونه‌های درخواست را از همین مستندات در اختیار ابزار می‌گذارد."));
+  }
+  const actions = `<button class="pill-btn" id="copy-md" type="button" data-src="/${page.slug || "index"}.md">${I.copy}<span>کپی صفحه</span></button>`;
   const group = NAV[section].find((item) => inGroup(item, page.slug));
   const crumb = isApi && group?.slug ? `<a href="/${group.slug}">${esc(group.title)}</a>` : esc(group?.title || "داک");
   const main =
@@ -217,11 +223,9 @@ export function renderMarketplace(origin) {
   ];
   const main =
     `<p class="crumb">شروع</p><h1>برای دیدار پلاگین بساز، بدون اینکه از قبل چیزی بدانی</h1>` +
-    `<p class="lead">این داک از صفر شروع می‌کند: دیدار چیست، یک پلاگین از چه بخش‌هایی ساخته می‌شود، و چطور اولین پلاگینت را بسازی و نصب کنی.</p>` +
-    `<div class="prose"><h2 id="mcp">MCP دیدار را به ابزار AI خودت وصل کن</h2>` +
-    `<div class="mcp-card"><span class="pill">مسیر پیش‌فرض</span><p><strong>هر سؤالی درباره مارکت‌پلیس داری از آن بپرس و پلاگینت را با آن بساز.</strong> MCP ساختار رسمی پلاگین دیدار، API و قواعد نصب را می‌شناسد، پس خروجی‌اش از اول درست است.</p>` +
-    codeTabs(mcpItems(origin).map(({ hint, ...r }) => r)) +
-    `<a class="solid-btn lg" href="/build-with-mcp">اتصال در ۵ دقیقه ←</a></div>` +
+    `<p class="lead">این داک از صفر شروع می‌کند: چطور اولین پلاگینت را بسازی و نصب کنی تا کاربر آن را به‌شکل لینک روی معامله، فرم روی فعالیت‌ها یا پنل کنار جزئیات ببیند.</p>` +
+    `<div class="prose">` + mcpConnectionCard(origin,
+      "<strong>راهنمای ساخت پلاگینت را در ابزار AI بخوان.</strong> MCP قرارداد نصب، اعتبارسنجی اجرا و نمایش پلاگین را از همین داک در اختیار ابزار می‌گذارد.") +
     `<h2 id="steps">از صفر شروع می‌کنی؟ این سه قدم</h2><p>به همین ترتیب جلو برو؛ هر قدم پیش‌نیاز قدم بعدی است.</p><ol class="steps">` +
     `<li class="step"><span class="n">۱</span><h3>تصویر کلی را بگیر</h3><p>پلاگین دیدار چیست، با آن چه می‌شود ساخت و این داک چطور چیده شده.</p><a href="/getting-started">معرفی ←</a></li>` +
     `<li class="step"><span class="n">۲</span><h3>ساختار را بشناس</h3><p>پلاگین از چه بخش‌هایی ساخته می‌شود و هر بخش کی و کجا اجرا می‌شود.</p><a href="/plugin-anatomy">ساختار پلاگین ←</a></li>` +
@@ -232,14 +236,14 @@ export function renderMarketplace(origin) {
     card("/build-with-mcp", "plug", "ساخت با MCP دیدار", "مسیر پیشنهادی ساخت", true) +
     card("/tutorial-first-app", "layers", "ساخت اولین پلاگین", "راهنمای قدم‌به‌قدم با کد کامل") +
     card("/developer-hub", "doc", "Developer Hub", "ثبت، وضعیت‌ها، به‌روزرسانی و حذف") +
-    card("/installation-authorization", "lock", "نصب و احراز هویت", "نصب، Runtime Token و scopeها") +
+    card("/installation-authorization", "lock", "نصب و احراز هویت", "نصب، API Key و OAuth اختیاری") +
     card("/app-extensions", "window", "اکستنشن‌ها", "Links، JSON و Custom UI") +
-    card("/marketplace-sdk", "code", "Marketplace SDK", "ارتباط صفحه‌ی iframe با دیدار") +
-    card("/api-concepts", "code", "مرجع API", "همه‌ی endpointها، درخواست و پاسخ") +
+    card("/marketplace-sdk", "code", "Marketplace SDK", "وضعیت SDK و نمایش iframe") +
+    card("/api-concepts", "code", "مرجع API", "درخواست‌ها و پاسخ‌های مورد نیاز پلاگین") +
     `</div></div>`;
   return shell({
     title: "Didar Developers — مستندات توسعه‌دهنده مارکت‌پلیس دیدار",
-    description: "مستندات فنی مارکت‌پلیس دیدار: ساخت، نصب و اجرای اپ Third-party، APIهای پروکسی و MCP دیدار.",
+    description: "مستندات فنی مارکت‌پلیس دیدار: ساخت، نصب و اجرای پلاگین و MCP مستندات.",
     origin, path: "/marketplace", section: "marketplace-guide", slug: "marketplace", main, wide: false,
     toc: tocHtml({ type: "guide", toc }),
   });

@@ -2,72 +2,22 @@
 title: پاسخ‌ها
 section: reference
 order: 3
-lead: پاسخ همه‌ی endpointهای marketplace.didar.me در یک قالب ثابت (envelope) است. تکمیل نصب روی app.didar.me قالب پاسخ دیدار را دارد. این صفحه هر دو را توضیح می‌دهد.
-description: envelope استاندارد پاسخ مارکت‌پلیس دیدار (succeeded، data، error، meta)، data.Response در APIهای داده و قالب پاسخ CompleteInstallation.
+lead: قالب پاسخ موفق نصب، OAuth و JSON پلاگین جداست.
+description: قالب پاسخ موفق نصب، OAuth و JSON پلاگین جداست.
 ---
 
 ## envelope استاندارد {#envelope}
 
-```json title="Response 200"
-{
-  "succeeded": true,
-  "data": { "Response": { } },
-  "error": null,
-  "meta": {
-    "traceId": "TRACE_ID",
-    "correlationId": null,
-    "timestampUtc": "2026-01-01T00:00:00Z"
-  }
-}
-```
-
-| کلید | نوع | توضیح |
-| --- | --- | --- |
-| `succeeded` | boolean | موفق بودن درخواست. همراه HTTP status چک کن. |
-| `data` | object \| null | نتیجه. در خطا `null`. |
-| `error` | object \| null | در خطا: `code`، `message` و `details`. [کدهای وضعیت HTTP](/errors) |
-| `meta.traceId` | string | شناسه‌ی پیگیری؛ برای پشتیبانی log کن، بدون token. |
-| `meta.correlationId` | string \| null | شناسه‌ی همبستگی. |
-| `meta.timestampUtc` | string | زمان پاسخ (UTC). |
+پاسخ خطای مسیر نصب ممکن است envelope با succeeded، data، error و meta داشته باشد. پاسخ موفق نصب و خطای OAuth قالب جدا دارند. [جزئیات خطا](/errors#envelope)
 
 ## data در APIهای داده {#data}
 
-در APIهای داده، `data.Response` همان پاسخ API دیدار است و بسته به endpoint یک object یا array است:
+قرارداد پاسخ عملیات CRM را در [مرجع API دیدار](/api/start-API) بخوان. در پاسخ فرم JSON خود پلاگین، succeeded تعیین می‌کند عملیات موفق بوده و message در دیدار نمایش داده می‌شود. [پاسخ فرم](/api-app-json-extension#json-response)
 
-| endpoint | `data.Response` |
-| --- | --- |
-| دریافت یک رکورد (مثل `GET /api/v1/deals/{dealId}`) | object |
-| فهرست اطلاعات پایه (مثل `GET /api/v1/proxy/users`) | array |
-| جستجوی فعالیت | object با `List` و `Total` |
+## پاسخ OAuth اختیاری {#token}
 
-```json title="GET /api/v1/proxy/activity-types"
-{
-  "succeeded": true,
-  "data": { "Response": [
-    { "Id": "516b387f-0300-4956-81fa-8cf16f078747", "Title": "Meeting", "IsDisabled": false }
-  ] },
-  "error": null,
-  "meta": { "traceId": "TRACE_ID", "timestampUtc": "2026-01-01T00:00:00Z" }
-}
-```
-
-## data در دریافت Runtime Token {#token}
-
-پاسخ `/api/v1/runtime/token` هم همین envelope را دارد، ولی `data` مستقیم `accessToken`، `tokenType`، `expiresInSeconds` و `context` است (بدون `Response`). [فیلدها](/api-runtime-token)
+در [OAuth اختیاری](/installation-authorization#oauth)، پاسخ token مستقل است و access token opaque است. App Launch JWT برای اجرای مقصد است و به credential داده تبدیل نمی‌شود.
 
 ## پاسخ تکمیل نصب {#complete-installation}
 
-`CompleteInstallation` روی `app.didar.me` است و قالب پاسخ دیدار را دارد: PascalCase، و نتیجه داخل `Response`.
-
-```json title="200 OK"
-{
-  "Response": {
-    "Succeeded": true,
-    "Data": { "InstallationId": 14, "BizDomainId": "BIZ_DOMAIN_ID" },
-    "Error": null,
-    "Meta": { "TraceId": "TRACE_ID", "CorrelationId": null }
-  }
-}
-```
-
-[همه‌ی فیلدها](/api-complete-installation)
+پاسخ موفق نصب بدون envelope و شامل api_key و scope است. scope سازگاری full api access است و این مسیر refresh token ندارد. [نمونه پاسخ](/installation-authorization#step-4)

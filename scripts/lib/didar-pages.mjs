@@ -90,10 +90,20 @@ function renderDocument(body, slug, resolveLink, kind) {
         return html("div", { className: ["mint-accordions"] }, children);
       case "CardGroup":
         return html("div", { className: ["cards"] }, children);
-      case "Card":
+      case "Card": {
+        const content = children.map((child) => {
+          const badge = child.children?.[0];
+          return child.tagName === "p" && child.children.length === 1 && badge?.properties?.className?.includes("card-badge")
+            ? badge : child;
+        });
         return html(props.href ? "a" : "div", { className: ["card"], ...(props.href && { href: props.href }) }, [
-          html("strong", {}, [text(props.title)]), ...children,
+          html("strong", {}, [text(props.title)]), ...content,
         ]);
+      }
+      case "Badge":
+        return html("span", { className: ["card-badge"] }, children);
+      case "McpConnection":
+        return { type: "raw", value: "<!--MCP_CONNECTION-->" };
       case "Callout":
       case "Note":
       case "Warning":
@@ -191,7 +201,7 @@ export function buildDidarPages(root) {
   const tab = (name) => sourceTabs.find((item) => item.tab === name);
   const [apiIntro, ...apiReference] = tab("API Reference").groups;
   const sourcePages = readdirSync(directory, { recursive: true }).filter((file) => /\.mdx?$/.test(file)).sort();
-  const sections = new Map();
+  const sections = new Map([["quick-start", { section: "didar-guide", slug: "" }]]);
   const sourceNav = {};
   function group(section, title, pages) {
     const items = pages.map((path) => {
@@ -228,6 +238,8 @@ export function buildDidarPages(root) {
       const sourceSlug = asset.replace(/\.mdx?$/, "").replace(/\/$/, "") || "quick-start";
       const local = sections.get(sourceSlug) ?? sections.get(sourceAliases[sourceSlug]);
       if (assetPaths.has(asset)) return `/didar-assets${url.pathname}${url.search}${url.hash}`;
+      if (["marketplace", "build-with-mcp"].includes(sourceSlug)) return value;
+      if (local?.slug === "") return `${/\.mdx?$/.test(asset) ? "/index.md" : "/"}${url.search}${url.hash}`;
       if (local) return `/${local.slug}${/\.mdx?$/.test(asset) ? ".md" : ""}${url.search}${url.hash}`;
       return url.href;
     }
@@ -241,5 +253,5 @@ export function buildDidarPages(root) {
       throw new Error(`${file}: ${error.message}`, { cause: error });
     }
   });
-  return { didarPages: imported, didarNav: sourceNav };
+  return { didarHome: imported.find(({ slug }) => slug === ""), didarPages: imported.filter(({ slug }) => slug), didarNav: sourceNav };
 }

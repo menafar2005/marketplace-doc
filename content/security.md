@@ -8,54 +8,43 @@ description: نگهداری secretها، مرز اعتماد Runtime Context، C
 
 ## چرا امنیت پلاگین مهم است؟ {#why}
 
-مارکت‌پلیس دیدار خیلی از کارهای امنیتی را خودش انجام می‌دهد: token کوتاه‌عمر است، فقط به رکوردهای همان اجرا دسترسی می‌دهد و هر درخواست را با scopeها چک می‌کند. ولی این‌ها فقط وقتی کار می‌کنند که پلاگین تو هم سهم خودش را درست انجام دهد. اگر Client secret از سرور تو نشت کند، هر کسی می‌تواند خودش را جای پلاگین تو جا بزند؛ اگر شناسه‌ی رکورد را از URL بخوانی، کاربر می‌تواند به رکوردی برسد که حق دیدنش را ندارد. قواعد این صفحه همین سهم پلاگین است. همه‌ی [تمپلیت‌های کد](/plugin-anatomy#in-code) این داک این قواعد را رعایت می‌کنند.
+اگر Client secret یا اعتبارنامه از backend تو نشت کند، اتصال کسب‌وکار در خطر است. اگر داده‌ی انتخاب‌شده را از query خام بخوانی، برنامه ممکن است کاری را روی رکورد اشتباه انجام دهد. JWT کوتاه‌عمر زمینه را امضا می‌کند. بررسی و حفاظت از داده به عهده‌ی backend توست.
 
 ## چه چیزی کجا نگه‌داری شود؟ {#secrets}
 
 | مقدار | کجا | هرگز |
 | --- | --- | --- |
-| Client secret | secret store سرور | frontend، git، URL، log |
-| JWT secret اکستنشن‌ها | secret store سرور | frontend، git، URL، log |
-| کلید نصب (`ApiKey`) | دیتابیس، رمزگذاری‌شده | هر جای دیگر |
-| Runtime Token | حافظه، فقط تا پایان همان اجرا | `localStorage`، cookie بلندمدت، log |
-| launchCode | هیچ‌جا؛ فوراً exchange شود | ذخیره، log، analytics |
+| Client secret و secret مقصد | secret store سرور | frontend، git، URL، log |
+| API Key و توکن OAuth | backend، رمزگذاری‌شده و جدا برای هر نصب | مرورگر، log، analytics |
+| code و state | فقط جریان کوتاه نصب تا مصرف | log، analytics |
+| App Launch JWT و URL اجرا | در backend برای اعتبارسنجی همان درخواست | log، analytics یا ذخیره‌ی مرورگر |
 
 ## به چه چیزی اعتماد کنی؟ {#trust}
 
-- تنها context معتبر، پاسخ [`/api/v1/runtime/token`](/api-runtime-token) است. شناسه‌ای که از query، فرم یا frontend می‌آید context امنیتی نیست.
-- `values` فرم JSON (و `payload` در Runtime Context) ورودی کاربر است: الزامی بودن، نوع، طول و قالب را در backend دوباره چک کن و HTML ورودی را sanitize کن.
-- در صفحه‌ی تنظیمات، `BizDomainId` را از query نپذیر؛ آن را با همان token از [`biz-domain/info`](/app-settings#key) بگیر.
-- در Custom UI، token را به مرورگر نفرست؛ آن را در [session کوتاه سمت سرور](/custom-ui-extensions#security) نگه دار و cookie آن را `HttpOnly`، `Secure` و `SameSite=None` کن.
+- امضا و فیلدهای JWT را بررسی کن و بعد query را با claims تطبیق بده.
+- JWT امضاشده قابل خواندن است. API Key، secret و داده‌ی حساس را داخل آن قرار نده.
+- هش بدنه‌ی خام را قبل از parse بررسی کن. required، type و قواعد business را دوباره بررسی کن.
+- برای صفحه‌ی خصوصی، پس از ساخت نشست امن، URL بدون توکن را باز کن.
 
 ## خطاها را درست مدیریت کن {#errors}
 
-- تصمیم برنامه را بر اساس HTTP status و `error.code` بگیر؛ متن `message` را parse نکن.
-- در 401 و 410 token را refresh نکن؛ کاربر باید اکستنشن را دوباره اجرا کند.
-- در 403 قابلیت غیرمجاز را به کاربر نشان نده؛ با retry درست نمی‌شود.
-- `traceId` خطا را برای پشتیبانی log کن، بدون token.
+اعتبارنامه و code را در access log و لاگ برنامه redact کن. از کد خطا و شناسه‌ی پیگیریِ بدون داده‌ی حساس استفاده کن. اجرای منقضی یا نامعتبر به اقدام تازه‌ی کاربر نیاز دارد.
 
 ## Retry و idempotency {#retry}
 
-برای GETها و خطاهای موقت 502 می‌توانی retry محدود با backoff انجام بدهی. create و update را کورکورانه تکرار نکن؛ اول مطمئن شو عملیاتت idempotent است تا فعالیت یا یادداشت تکراری ساخته نشود.
+عملیات تغییر داده را خودکار retry نکن. `jti` را تا انقضا اتمیک مصرف کن یا سیاست idempotency مناسب اعمال کن. code نصب مصرف‌شده یا منقضی را دوباره نفرست.
 
 ## چک‌لیست انتشار {#checklist}
 
-- [ ] Callback URL و همه‌ی آدرس‌های اکستنشن روی HTTPS هستند.
-- [ ] Client secret، JWT secretها و `ApiKey` در secret manager نگه‌داری می‌شوند.
-- [ ] هیچ secret، launchCode یا JWTی در log و analytics ثبت نمی‌شود.
-- [ ] `values` فرم JSON در backend validate و HTML ورودی sanitize می‌شود.
-- [ ] `state` جریان نصب یک‌بارمصرف است و با session تطبیق داده می‌شود.
-- [ ] CORS فقط originهای دقیق دیدار را می‌پذیرد، نه `*`.
-- [ ] در 401/410 اجرای تازه شروع می‌شود و token قدیمی reuse نمی‌شود.
-- [ ] در 403 قابلیت غیرمجاز به کاربر نمایش داده نمی‌شود.
-- [ ] فقط scopeهایی درخواست شده که پلاگین واقعاً لازم دارد.
-- [ ] Runtime Token به مرورگر نمی‌رسد و session Custom UI با انقضای token تمام می‌شود.
-- [ ] `traceId` خطاها برای پشتیبانی ثبت می‌شود، بدون token.
-
-فهرست کامل statusها و کدهای خطا: [مرجع خطاها](/errors).
+- [ ] HTTPS برای callback و مقصد، و state تصادفی و متصل به نشست.
+- [ ] نگه‌داری اعتبارنامه در backend و تفکیک اتصال‌های مشتریان.
+- [ ] حذف code، کلید، توکن و URL اجرا از log و analytics.
+- [ ] هدرهای `Cache-Control: no-store` و `Referrer-Policy: no-referrer` در پاسخ حساس.
+- [ ] تطبیق JWT، raw body hash و replay protection پیش از side effect.
+- [ ] CORS برای origin دقیق دیدار و نشست امن مطابق محیط.
 
 ## بعد از این بخوان {#read-next}
 
-- [Runtime Token](/runtime-token)
+- [App Launch JWT](/runtime-token)
 - [Client ID و Client secret](/client-id-and-client-secret)
 - [خطاها](/errors)
