@@ -101,6 +101,7 @@ export const clientJs = `
   function followEndpointHash() {
     var hash = location.hash.slice(1);
     if (!hash) return;
+    try { hash = decodeURIComponent(hash); } catch (e) { return; }
     var legacy = $all(".api-catalog [data-legacy-anchors]").find(function (link) {
       var anchors = link.dataset.legacyAnchors.split(" ");
       return anchors.includes(hash) || hash.startsWith(anchors[0] + "--");
@@ -111,10 +112,10 @@ export const clientJs = `
       return;
     }
     var field = doc.getElementById(hash);
-    if (!field || !field.matches(".param")) return;
+    if (!field) return;
     var nested = false;
     for (var parent = field.parentElement; parent; parent = parent.parentElement) {
-      if (parent.matches("details.children") && !parent.open) { parent.open = true; nested = true; }
+      if (parent.matches("details.children, details.mint-disclosure") && !parent.open) { parent.open = true; nested = true; }
     }
     if (nested) field.scrollIntoView();
   }
@@ -159,7 +160,7 @@ export const clientJs = `
   var links = $all(".toc a[href^='#']");
   if (links.length && "IntersectionObserver" in window) {
     var map = {};
-    links.forEach(function (a) { map[a.getAttribute("href").slice(1)] = a; });
+    links.forEach(function (a) { map[decodeURIComponent(a.getAttribute("href").slice(1))] = a; });
     var io = new IntersectionObserver(function (entries) {
       entries.forEach(function (en) {
         if (en.isIntersecting && map[en.target.id]) {

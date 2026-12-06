@@ -1,6 +1,6 @@
 # Didar Developers: داک فنی مارکت‌پلیس + MCP دیدار
 
-سایت مستندات توسعه‌دهنده‌ی مارکت‌پلیس دیدار و سرور MCP آن، روی **یک Cloudflare Worker** (`didar-developers-docs`).
+سایت مستندات فنی دیدار با چهار تب API، Marketplace، Webhook و n8n، به همراه سرور MCP مارکت‌پلیس، روی **یک Cloudflare Worker** (`didar-developers-docs`).
 این ریپو **تنها منبع** داک است: هر push روی `main` داک را دوباره می‌سازد، یک Worker Version جدید می‌گیرد و deploy می‌شود.
 
 | آدرس | چیست |
@@ -15,6 +15,8 @@
 
 ```
 content/*.md          صفحه‌های راهنما و مرجع (frontmatter: title, section, order, lead)
+content/didar/        نسخهٔ اصلی MDX و ناوبری سایت Mintlify
+public/didar-assets/  فایل‌های اصلی تصاویر و مجموعهٔ Postman دیدار
 templates/<lang>/     تمپلیت‌های کد صفحه‌ها؛ یک پروژه‌ی نمونه‌ی کامل به Node.js، Python، PHP و C#
 public/images/        تصویر ساختار پلاگین، اسکرین‌شات‌های اکستنشن‌ها و فلوچارت‌ها (Static Assets در Cloudflare)
 spec/endpoints.mjs    مشخصات همه‌ی endpointها (نصب، توکن، پروکسی)؛ صفحه‌های API و ابزار get_api_spec از همین ساخته می‌شوند
@@ -25,6 +27,7 @@ src/                  Worker: سایت، MCP، جستجو، scaffold و validate
 
 ### منبع محتوا
 
+- محتوای API، Webhook و n8n از [ریپوی متصل به Mintlify](https://github.com/menafar2005/docs/tree/e3c5506366647f247d9c7ebf7764f81d383fa863) وارد شده است. فایل‌های منبع عیناً ذخیره شده‌اند و تبدیل MDX و تطبیق مسیر لینک‌ها در زمان ساخت انجام می‌شود. خروجی سایت برای این صفحات در `src/generated/didar.js` جدا از دادهٔ Marketplace ساخته می‌شود.
 - محتوای فنی از بسته‌ی مستندات رسمی Marketplace (zip) گرفته شده و منبع حقیقت است.
 - رفتار Developer Hub (ساخت و ویرایش اپ، scopeها، انواع اکستنشن، ظرفیت Locationها، Refresh کردن Client secret، Change to live و حذف) از یوزراستوری‌های پروژه و دیزاین Figma آن گرفته شده است.
 - بدنه‌ی endpointهای پروکسی دقیقاً از API reference دیدار (OpenAPI) است؛ نام، casing، نوع و الزام هر فیلد در `spec/endpoints.mjs` با آن تطبیق داده شده.

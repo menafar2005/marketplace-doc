@@ -2,12 +2,14 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { execSync } from "node:child_process";
 import { fileURLToPath } from "node:url";
+import { existsSync, readFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "..");
 execSync("node scripts/build.mjs", { cwd: root, stdio: "ignore" });
 const { default: worker } = await import("../src/worker.js");
 const { apiGroups, pages, spec } = await import("../src/generated/content.js");
+const { didarNav, didarPages } = await import("../src/generated/didar.js");
 
 const ORIGIN = "https://docs.test";
 const get = (p) => worker.fetch(new Request(ORIGIN + p));
@@ -29,6 +31,54 @@ test("every page renders and has a markdown twin", async () => {
   }
   assert.equal((await get("/")).status, 200);
   assert.equal((await get("/nope")).status, 404);
+});
+
+test("the four site tabs expose the imported docs and the Marketplace subsections", async () => {
+  const home = await (await get("/")).text();
+  const tabs = /<nav class="tabs-nav"[^>]*>(.*?)<\/nav>/.exec(home)[1];
+  assert.deepEqual([...tabs.matchAll(/>([^<>]+)<\/a>/g)].map((match) => match[1]), ["API", "Marketplace", "Webhook", "n8n"]);
+  for (const [slug, label, href] of [
+    ["api/quick-start", "راهنما", "/api/quick-start"],
+    ["api/Create-Deal", "مرجع فنی", "/api/Create-product"],
+    ["marketplace", "راهنما", "/marketplace"],
+    ["api-concepts", "مرجع فنی", "/api-concepts"],
+  ]) {
+    const body = await (await get(`/${slug}`)).text();
+    assert.ok(body.includes(`href="${href}" aria-current="true">${label}</a>`), slug);
+  }
+  assert.match(await (await get("/api/Create-Deal")).text(), /<details class="api-nav-group" open><summary>معامله<\/summary>/);
+  assert.match(await (await get("/api/Create-Deal")).text(), /class="ep-example ep-response"/);
+  assert.match(await (await get("/n8n/getting-started")).text(), /src="\/didar-assets\/images\//);
+  const { results } = await (await get("/search?q=n8n%20credentials")).json();
+  assert.ok(results.some((entry) => entry.url === "/n8n/credentials"));
+});
+
+test("the imported routes serve the exact source bytes and their site links resolve", async () => {
+  const nav = Object.values(didarNav).flat().flatMap(({ items }) => items);
+  assert.deepEqual([...nav].sort(), didarPages.map(({ slug }) => slug).sort());
+  const routes = new Set(didarPages.map(({ slug }) => `/${slug}`));
+  for (const page of didarPages) {
+    const path = page.slug.replace(/^(api|webhook)\//, "");
+    const file = `${path}.${path === "AGENTS" ? "md" : "mdx"}`;
+    const md = await get(`/${page.slug}.md`);
+    assert.equal(md.status, 200, page.slug);
+    assert.deepEqual(Buffer.from(await md.arrayBuffer()), readFileSync(join(root, "content/didar", file)), file);
+    assert.equal((await get(`/${page.slug}`)).status, 200, page.slug);
+    for (const [, local] of page.html.matchAll(/\b(?:href|src)="(\/[^"]+)"/g)) {
+      const path = new URL(local, ORIGIN).pathname;
+      if (path.startsWith("/didar-assets/")) assert.ok(existsSync(join(root, "public", decodeURIComponent(path))), path);
+      else assert.ok(routes.has(path.replace(/\.md$/, "")), path);
+    }
+  }
+});
+
+test("the existing MCP and LLM catalogs only publish Marketplace content", async () => {
+  const listed = JSON.parse((await call("list_pages")).content[0].text);
+  assert.deepEqual(listed.map(({ slug }) => slug), pages.map(({ slug }) => slug));
+  const mcpSearch = await call("search_docs", { query: "n8n credentials" });
+  assert.doesNotMatch(mcpSearch.content[0].text, /\/n8n\/credentials/);
+  const llms = await (await get("/llms.txt")).text();
+  assert.doesNotMatch(llms, /\/(?:api\/Create-Deal|webhook\/start-webhook|n8n\/credentials)/);
 });
 
 test("internal links point at existing pages", () => {

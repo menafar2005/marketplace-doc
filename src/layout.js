@@ -1,6 +1,7 @@
 // قالب HTML صفحه‌ها: ساختار و رفتار Claude Platform Docs (هدر با تب، سایدبار ثابت با جستجو، TOC سمت مقابل)
 // با تم رنگی دیدار و جهت راست‌چین.
 import { apiGroups, pages, meta } from "./generated/content.js";
+import { didarNav, didarPages } from "./generated/didar.js";
 import { codeTabs } from "./codeblock.js";
 
 export const esc = (s) =>
@@ -30,11 +31,19 @@ const I = {
 
 // ---- ناوبری: تب‌های بالا تعیین می‌کنند سایدبار چه گروه‌هایی نشان بدهد (مثل Claude Platform Docs) ----
 const TABS = [
-  { key: "guide", label: "راهنما", href: "/getting-started" },
-  { key: "api", label: "مرجع API", href: "/api-concepts" },
+  { label: "API", sections: [
+    { key: "didar-guide", label: "راهنما", href: "/api/quick-start" },
+    { key: "didar-reference", label: "مرجع فنی", href: `/${didarNav["didar-reference"][0].items[0]}` },
+  ] },
+  { label: "Marketplace", sections: [
+    { key: "marketplace-guide", label: "راهنما", href: "/marketplace" },
+    { key: "marketplace-reference", label: "مرجع فنی", href: "/api-concepts" },
+  ] },
+  { label: "Webhook", sections: [{ key: "webhook", href: "/webhook/start-webhook" }] },
+  { label: "n8n", sections: [{ key: "n8n", href: "/n8n/getting-started" }] },
 ];
 const NAV = {
-  guide: [
+  "marketplace-guide": [
     { title: "معرفی", items: ["getting-started", "plugin-anatomy", "about-the-marketplace"] },
     { title: "شروع ساخت", items: ["tutorial-first-app", "build-with-mcp", "test-environment"] },
     { title: "Developer Hub", items: ["developer-hub", "registering-an-app", "client-id-and-client-secret"] },
@@ -42,18 +51,17 @@ const NAV = {
     { title: "اکستنشن‌ها", items: ["app-extensions", "link-actions", "json-modals", "json-panels", "json-extension-schema", "custom-ui-extensions", "custom-modals", "custom-panels", "marketplace-sdk", "app-settings"] },
     { title: "انتشار و امنیت", items: ["publishing", "security"] },
   ],
-  api: [
+  "marketplace-reference": [
     { title: "مفاهیم پایه", items: ["api-concepts", "api-requests", "api-responses", "errors"] },
     ...apiGroups,
   ],
+  ...didarNav,
 };
-export const bySlug = new Map(pages.map((p) => [p.slug, p]));
+export const bySlug = new Map([...pages, ...didarPages].map((p) => [p.slug, p]));
 const inGroup = (group, slug) => group.slug === slug || group.items.includes(slug);
-export const tabOf = (slug) => (NAV.api.some((g) => inGroup(g, slug)) ? "api" : "guide");
-const groupOf = (slug) => {
-  for (const groups of Object.values(NAV)) for (const g of groups) if (inGroup(g, slug)) return g.title;
-  return slug === "build-with-mcp" ? "MCP دیدار" : "داک";
-};
+const sectionOf = (page) => page.raw !== undefined ? page.section
+  : NAV["marketplace-reference"].some((group) => inGroup(group, page.slug)) ? "marketplace-reference" : "marketplace-guide";
+const tabOf = (section) => TABS.find((tab) => tab.sections.some(({ key }) => key === section));
 export const mcpUrl = (origin) => `${origin}/mcp`;
 
 const FONTS =
@@ -67,15 +75,16 @@ function head({ title, description, origin, path }) {
     `<meta property="og:title" content="${esc(title)}"><meta property="og:description" content="${esc(description)}">` +
     `<meta property="og:type" content="website"><link rel="canonical" href="${origin}${path}">` +
     `<link rel="icon" href="/favicon.svg" type="image/svg+xml">` +
-    `<link rel="alternate" type="text/markdown" href="${path === "/" ? "/llms.txt" : path + ".md"}">` +
+    `<link rel="alternate" type="text/markdown" href="${path === "/marketplace" ? "/llms.txt" : path + ".md"}">` +
     `<script>(function(){var t="dark";try{t=localStorage.getItem("theme")||"dark"}catch(e){}document.documentElement.setAttribute("data-theme",t);document.documentElement.className+=" js"})()</script>` +
     FONTS +
     `<link rel="stylesheet" href="/assets/site.css?v=${meta.shortCommit}">`
   );
 }
 
-function header(activeTab) {
-  const tabs = TABS.map((t) => `<a class="tab-link" href="${t.href}"${activeTab === t.key ? ' aria-current="page"' : ""}>${t.label}</a>`).join("");
+function header(section) {
+  const activeTab = tabOf(section);
+  const tabs = TABS.map((tab) => `<a class="tab-link" href="${tab.sections[0].href}"${activeTab === tab ? ' aria-current="true"' : ""}>${tab.label}</a>`).join("");
   return (
     `<a class="skip" href="#main">رفتن به محتوا</a>` +
     `<header class="topbar"><div class="topbar-start"><a class="brand" href="/">${LOGO}<span class="wordmark">Didar Developers Docs</span></a></div>` +
@@ -94,16 +103,19 @@ function footer() {
   );
 }
 
-function sidebar(currentSlug, tab) {
-  const groups = NAV[tab].map((group) => {
+function sidebar(currentSlug, section) {
+  const tab = tabOf(section);
+  const subnav = tab.sections.length > 1 ? `<div class="subnav" role="navigation" aria-label="بخش‌های ${tab.label}">` +
+    tab.sections.map(({ key, href, label }) => `<a href="${href}"${key === section ? ' aria-current="true"' : ""}>${label}</a>`).join("") + `</div>` : "";
+  const groups = NAV[section].map((group) => {
     const links = group.items.map((slug) => {
       const p = bySlug.get(slug);
       if (!p) return "";
       const method = p.method ? `<span class="nav-method" dir="ltr">${esc(p.method)}</span>` : "";
-      return `<li><a href="/${slug}"${slug === currentSlug ? ' aria-current="page"' : ""}><span>${esc(p.title)}</span>${method}</a></li>`;
+      return `<li><a href="/${slug}"${slug === currentSlug ? ' aria-current="page"' : ""}><span>${esc(p.sidebarTitle || p.title)}</span>${method}</a></li>`;
     }).join("");
     const list = `<ul class="nav-list">${links}</ul>`;
-    if (tab !== "api") return `<p class="nav-group">${esc(group.title)}</p>${list}`;
+    if (!section.endsWith("-reference")) return `<p class="nav-group">${esc(group.title)}</p>${list}`;
     return `<details class="api-nav-group"${inGroup(group, currentSlug) ? " open" : ""}><summary>${esc(group.title)}</summary>${list}</details>`;
   }).join("");
   return (
@@ -111,8 +123,8 @@ function sidebar(currentSlug, tab) {
     `<div class="search" role="search"><label>${I.search}<span class="sr">جستجو</span>` +
     `<input id="q" type="search" placeholder="جستجو" autocomplete="off" aria-controls="results"><kbd dir="ltr">Ctrl K</kbd></label>` +
     `<div id="results" class="search-results" hidden></div></div>` +
-    `<a class="mcp-link" href="/build-with-mcp"${currentSlug === "build-with-mcp" ? ' aria-current="page"' : ""}>${I.plug}<span>اتصال به MCP دیدار</span></a>` +
-    groups +
+    subnav +
+    (section.startsWith("marketplace-") ? `<a class="mcp-link" href="/build-with-mcp"${currentSlug === "build-with-mcp" ? ' aria-current="page"' : ""}>${I.plug}<span>اتصال به MCP دیدار</span></a>` : "") + groups +
     `</details></nav>`
   );
 }
@@ -129,8 +141,8 @@ const mcpItems = (origin) => {
   ];
 };
 
-function pager(slug) {
-  const order = [...NAV.guide, ...NAV.api].flatMap((g) => g.items).filter((s, i, a) => a.indexOf(s) === i);
+function pager(slug, section) {
+  const order = [...new Set(tabOf(section).sections.flatMap(({ key }) => NAV[key]).flatMap((group) => group.items))];
   const i = order.indexOf(slug);
   if (i < 0) return "";
   const prev = bySlug.get(order[i - 1]);
@@ -148,23 +160,23 @@ function tocHtml(page) {
   if (!page.toc || page.toc.length < 2) return `<aside class="toc" aria-hidden="true"></aside>`;
   return (
     `<aside class="toc" aria-label="در این صفحه"><ul>` +
-    page.toc.map((t) => `<li class="l${t.level || 2}"><a href="#${t.id}">${esc(t.text)}</a></li>`).join("") +
+    page.toc.map((t) => `<li class="l${t.level || 2}"><a href="#${encodeURIComponent(t.id)}">${esc(t.text)}</a></li>`).join("") +
     `</ul></aside>`
   );
 }
 
-function shell({ title, description, origin, path, tab, slug, main, wide, toc }) {
+function shell({ title, description, origin, path, section, slug, main, wide, toc }) {
   return (
     `<!doctype html><html lang="fa" dir="rtl"><head>${head({ title, description, origin, path })}</head>` +
-    `<body>${header(tab)}<div class="layout${wide ? " no-toc" : ""}">${sidebar(slug, tab)}` +
+    `<body>${header(section)}<div class="layout${wide ? " no-toc" : ""}">${sidebar(slug, section)}` +
     `<main id="main" class="main"><div class="doc${wide ? " wide" : ""}">${main}</div>${footer()}</main>${wide ? "" : toc}</div>` +
     `<script src="/assets/site.js?v=${meta.shortCommit}" defer></script></body></html>`
   );
 }
 
 export function renderPage(page, origin) {
-  const isApi = page.type === "api";
-  const tab = page.slug === "build-with-mcp" ? "guide" : tabOf(page.slug);
+  const isApi = page.type === "api" || page.type === "didar-api";
+  const section = sectionOf(page);
   let body = page.html;
   if (page.slug === "build-with-mcp") {
     const items = mcpItems(origin);
@@ -172,23 +184,23 @@ export function renderPage(page, origin) {
     body = body.replace("<!--MCP_TABS-->", `<div class="mcp-hints">${hints}</div>` + codeTabs(items.map(({ hint, ...r }) => r)));
   }
   const actions = `<button class="pill-btn" id="copy-md" type="button" data-src="/${page.slug}.md">${I.copy}<span>کپی صفحه</span></button>`;
-  const group = isApi && apiGroups.find((group) => group.items.includes(page.slug));
-  const crumb = group ? `<a href="/${group.slug}">${esc(group.title)}</a>` : esc(groupOf(page.slug));
+  const group = NAV[section].find((item) => inGroup(item, page.slug));
+  const crumb = isApi && group?.slug ? `<a href="/${group.slug}">${esc(group.title)}</a>` : esc(group?.title || "داک");
   const main =
     `<div class="${isApi ? "ep-header" : "page-header"}"><p class="crumb">${crumb}</p>` +
     `<div class="title-row"><h1>${esc(page.title)}</h1>${actions}</div></div>` +
-    (isApi ? "" : `<p class="lead">${esc(page.lead)}</p>`) +
-    `<div class="prose">${body}</div>${pager(page.slug)}`;
+    (!isApi && page.lead ? `<p class="lead">${esc(page.lead)}</p>` : "") +
+    `<div class="prose${page.raw !== undefined ? " mint-doc" : ""}">${body}</div>${pager(page.slug, section)}`;
   return shell({
     title: `${page.title} — Didar Developers`, description: page.description, origin, path: "/" + page.slug,
-    tab, slug: page.slug, main, wide: isApi, toc: tocHtml(page),
+    section, slug: page.slug, main, wide: isApi, toc: tocHtml(page),
   });
 }
 
 const card = (href, icon, title, desc, featured) =>
   `<a class="card${featured ? " featured" : ""}" href="${href}">${I[icon]}<strong>${title}</strong><span>${desc}</span></a>`;
 
-export function renderHome(origin) {
+export function renderMarketplace(origin) {
   const toc = [
     { id: "mcp", text: "MCP دیدار", level: 2 },
     { id: "steps", text: "از صفر شروع می‌کنی؟", level: 2 },
@@ -219,7 +231,7 @@ export function renderHome(origin) {
   return shell({
     title: "Didar Developers — مستندات توسعه‌دهنده مارکت‌پلیس دیدار",
     description: "مستندات فنی مارکت‌پلیس دیدار: ساخت، نصب و اجرای اپ Third-party، APIهای پروکسی و MCP دیدار.",
-    origin, path: "/", tab: "guide", slug: "", main, wide: false,
+    origin, path: "/marketplace", section: "marketplace-guide", slug: "marketplace", main, wide: false,
     toc: tocHtml({ type: "guide", toc }),
   });
 }

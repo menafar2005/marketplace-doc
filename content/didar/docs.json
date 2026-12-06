@@ -1,0 +1,227 @@
+{
+  "$schema": "https://mintlify.com/docs.json",
+  "theme": "luma",
+  "name": "Didar CRM",
+  "colors": {
+    "primary": "#00b994",
+    "light": "#00b994",
+    "dark": "#4fa1ab"
+  },
+  "favicon": {
+    "light": "/images/Didar-Logo(1).svg",
+    "dark": "/images/Didar-Logo(1).svg"
+  },
+  "logo": {
+    "light": "/images/Didar-Logo(1).svg",
+    "dark": "/images/Didar-Logo(1).svg",
+    "href": "https://developers.didar.me/"
+  },
+  "navbar": {
+    "links": []
+  },
+  "navigation": {
+    "tabs": [
+      {
+        "tab": "Getting Started",
+        "pages": [
+          "quick-start",
+          "getting-started",
+          "ai-mcp-guide",
+          "basic-concepts"
+        ]
+      },
+      {
+        "tab": "API Reference",
+        "groups": [
+          {
+            "group": "شروع کار با API دیدار",
+            "icon": "book-alt",
+            "pages": [
+              "start-API"
+            ]
+          },
+          {
+            "group": "محصولات",
+            "icon": "rectangle-api",
+            "pages": [
+              "Create-product",
+              "Search-Products",
+              "product-category",
+              "get-products-by-code"
+            ]
+          },
+          {
+            "group": "فعالیت",
+            "icon": "rectangle-api",
+            "pages": [
+              "Activity-Type",
+              "Create-Activity",
+              "Update-Activity",
+              "Search-Activity",
+              "Attach-Files-To-Activity",
+              "Get-Activity-By-Id"
+            ]
+          },
+          {
+            "group": "یادداشت",
+            "icon": "rectangle-api",
+            "pages": [
+              "Create-Note",
+              "Update-Note",
+              "Attach-Files-To-Note",
+              "Get-Note-By-Id"
+            ]
+          },
+          {
+            "group": "دیداریاب",
+            "icon": "rectangle-api",
+            "pages": [
+              "Didaryab-Global-Search"
+            ]
+          },
+          {
+            "group": "فیلد های اضافی",
+            "icon": "rectangle-api",
+            "pages": [
+              "Get-Custom-Fields"
+            ]
+          },
+          {
+            "group": "کاربران",
+            "icon": "rectangle-api",
+            "pages": [
+              "User-List"
+            ]
+          },
+          {
+            "group": "شخص",
+            "icon": "rectangle-api",
+            "pages": [
+              "Create-Person",
+              "Update-Person",
+              "Get-Person-By-Id",
+              "Get-Person-By-Mobile",
+              "Search-Person"
+            ]
+          },
+          {
+            "group": "شرکت",
+            "icon": "rectangle-api",
+            "pages": [
+              "Create-Company",
+              "Update-Company",
+              "Get-Company-By-Id",
+              "Search-Company"
+            ]
+          },
+          {
+            "group": "معامله",
+            "icon": "rectangle-api",
+            "pages": [
+              "Create-Deal",
+              "Get-Deal-By-Id",
+              "Update-Deal",
+              "Search-Deal"
+            ]
+          },
+          {
+            "group": "فاکتور / پیش فاکتور",
+            "icon": "rectangle-api",
+            "pages": [
+              "Create-Invoice",
+              "Create-Quote",
+              "Update-Invoice",
+              "Update-Quote",
+              "Remove-Invoice",
+              "Remove-Quote",
+              "Get-Invoice-Quote"
+            ]
+          },
+          {
+            "group": "کارت ها",
+            "icon": "rectangle-api",
+            "pages": [
+              "Create-Case",
+              "Update-Case",
+              "Search-Case"
+            ]
+          },
+          {
+            "group": "کاریز ها",
+            "icon": "rectangle-api",
+            "pages": [
+              "List-Deal-Pipelines",
+              "List-Case-Pipelines"
+            ]
+          },
+          {
+            "group": "اطلاعات پایه",
+            "icon": "rectangle-api",
+            "pages": [
+              "Segments",
+              "Case-Labels",
+              "Deal-Labels",
+              "Tags",
+              "Lost-Reasons",
+              "Sources",
+              "Get-Locations"
+            ]
+          }
+        ]
+      },
+      {
+        "tab": "Webhook",
+        "pages": [
+          "start-webhook",
+          "deal-webhooks",
+          "case-webhooks",
+          "activity-webhooks",
+          "person-webhooks",
+          "company-webhooks",
+          "note-webhooks",
+          "payment-webhooks",
+          "invoice-webhooks",
+          "quote-webhooks",
+          "product-webhooks"
+        ]
+      },
+      {
+        "tab": "n8n",
+        "pages": [
+          "n8n/getting-started",
+          "n8n/credentials",
+          "n8n/nodes"
+        ]
+      }
+    ]
+  },
+  "fonts": {
+    "family": "Vazirmatn"
+  },
+  "markdown": {
+    "schema": true
+  },
+  "background": {
+    "color": {
+      "light": "#f7f7f7",
+      "dark": "#212121"
+    }
+  },
+  "contextual": {
+    "options": [
+      "copy",
+      "view",
+      "mcp",
+      "chatgpt",
+      "claude",
+      "download-pdf"
+    ],
+    "display": "header"
+  },
+  "interaction": {
+    "drilldown": true
+  },
+  "seo": {
+    "indexing": "all"
+  }
+}

@@ -1,9 +1,9 @@
-import { pages, meta, spec } from "./generated/content.js";
-import { renderPage, renderHome, renderNotFound, FAVICON, bySlug } from "./layout.js";
+import { meta, spec } from "./generated/content.js";
+import { renderPage, renderMarketplace, renderNotFound, FAVICON, bySlug } from "./layout.js";
 import { css } from "./styles.js";
 import { clientJs } from "./client.js";
 import { handleMcpRequest, llmsTxt, llmsFull } from "./mcp.js";
-import { searchDocs } from "./search.js";
+import { searchSite } from "./site-search.js";
 
 const HTML = "text/html; charset=utf-8";
 const baseHeaders = (extra = {}) => ({
@@ -38,13 +38,16 @@ export default {
       return new Response("Method Not Allowed", { status: 405, headers: baseHeaders({ allow: "GET, HEAD" }) });
     }
 
-    if (path === "/") return page(renderHome(origin), HTML);
+    if (path === "/" || path === "/api") return page(renderPage(bySlug.get("api/quick-start"), origin), HTML);
+    if (path === "/marketplace") return page(renderMarketplace(origin), HTML);
+    if (path === "/webhook") return page(renderPage(bySlug.get("webhook/start-webhook"), origin), HTML);
+    if (path === "/n8n") return page(renderPage(bySlug.get("n8n/getting-started"), origin), HTML);
     if (path === "/assets/site.css") return page(css, "text/css; charset=utf-8", "public, max-age=31536000, immutable");
     if (path === "/assets/site.js") return page(clientJs, "text/javascript; charset=utf-8", "public, max-age=31536000, immutable");
     if (path === "/favicon.svg") return page(FAVICON, "image/svg+xml", "public, max-age=86400");
     if (path === "/robots.txt") return page(`User-agent: *\nAllow: /\n\nSitemap: ${origin}/sitemap.xml\n`, "text/plain; charset=utf-8");
     if (path === "/sitemap.xml") {
-      const urls = ["/", ...pages.map((p) => "/" + p.slug)].map((p) => `<url><loc>${origin}${p}</loc></url>`).join("");
+      const urls = ["/", "/marketplace", ...[...bySlug.keys()].map((slug) => "/" + slug)].map((p) => `<url><loc>${origin}${p}</loc></url>`).join("");
       return page(`<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">${urls}</urlset>`, "application/xml; charset=utf-8");
     }
     if (path === "/llms.txt") return page(llmsTxt(origin), "text/plain; charset=utf-8");
@@ -61,7 +64,7 @@ export default {
     }
     if (path === "/search") {
       const limit = Math.min(20, Number(url.searchParams.get("limit")) || 8);
-      const results = searchDocs(url.searchParams.get("q") || "", { limit });
+      const results = searchSite(url.searchParams.get("q") || "", limit);
       return page(JSON.stringify({ results }), "application/json; charset=utf-8", "public, max-age=60");
     }
 
@@ -72,10 +75,10 @@ export default {
       return new Response(null, { status: 301, headers: baseHeaders({ location: to }) });
     }
 
-    const md = /^\/([\w-]+)\.md$/.exec(path);
+    const md = /^\/(.+)\.mdx?$/.exec(path);
     if (md && bySlug.has(md[1])) {
       const p = bySlug.get(md[1]);
-      return page(`# ${p.title}\n\n${p.lead}\n\nمنبع: ${origin}/${p.slug}\n\n${p.md}`, "text/markdown; charset=utf-8");
+      return page(p.raw ?? `# ${p.title}\n\n${p.lead}\n\nمنبع: ${origin}/${p.slug}\n\n${p.md}`, "text/markdown; charset=utf-8");
     }
 
     const slug = path.slice(1);

@@ -92,6 +92,10 @@ code{font-family:var(--font-mono);font-size:.86em;direction:ltr;unicode-bidi:iso
 .api-nav-group .nav-list a{justify-content:space-between;gap:6px;padding:5px 8px;font-size:13px}
 .api-nav-group .nav-list a[aria-current]{color:var(--brand-strong);background:var(--brand-tint);box-shadow:inset -2px 0 var(--brand)}
 .nav-method{flex:none;color:var(--muted);font:600 10px var(--font-mono)}
+.subnav{display:flex;gap:4px;padding:3px;margin:0 0 12px;border:1px solid var(--line);border-radius:8px}
+.subnav a{flex:1;padding:5px 8px;text-align:center;border-radius:6px;color:var(--text);font-size:13px}
+.subnav a:hover,.subnav a[aria-current]{background:var(--surface-2);color:var(--ink)}
+.subnav a[aria-current]{font-weight:700}
 .main{min-width:0;padding:40px 48px 0;display:flex;flex-direction:column;min-height:calc(100vh - var(--header-h))}
 .doc{width:100%;max-width:832px;margin:0 auto;flex:1}
 .doc.wide{max-width:1340px}
@@ -296,4 +300,17 @@ a.ext::after{content:"↗";font-size:.8em;margin-inline-start:2px}
 .prose .shot-cap{display:block;margin-top:8px;font-size:13px;color:var(--muted);text-align:center}
 .prose .shot img[src*="/images/flows/"]{max-width:640px;margin:0 auto;background:#fff}
 .prose .shot img[src$="/lifecycle.png"]{max-width:100%}
+
+/* Mintlify content uses the project's existing code and parameter styles. */
+.mint-doc img{display:block;max-width:100%;height:auto;margin:12px auto;border-radius:8px}
+.mint-doc .card p:last-child{margin:0}
+.mint-doc .mint-disclosure{margin:8px 0;border:1px solid var(--line-strong);border-radius:8px}
+.mint-doc .mint-disclosure>summary{cursor:pointer;padding:7px 12px;color:var(--ink);font-weight:600}
+.mint-doc .mint-disclosure[open]>summary{background:var(--surface-2)}
+.mint-disclosure-body{padding:10px 12px}
+.mint-disclosure-body > :last-child{margin-bottom:0}
+.mint-disclosure-body .param:last-child{border-bottom:0}
+.mint-accordions,.mint-tabs{margin:16px 0}
+.mint-doc .endpoint-main > h2:first-of-type{margin-top:0}
+.mint-doc .endpoint [id]{scroll-margin-top:16px}
 `;
